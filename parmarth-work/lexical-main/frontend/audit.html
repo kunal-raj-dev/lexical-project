@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AccessiFix AI Audit Workbench — Real-time website preflight inspection and accessibility scanning.">
+  <title>Audit Workbench — AccessiFix AI</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome 6 Pro Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Main Dark Glassmorphism Styles -->
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .audit-page-wrapper {
+      padding-top: 100px;
+      padding-bottom: 120px;
+      min-height: 100vh;
+    }
+
+    .audit-header {
+      margin-bottom: 40px;
+    }
+
+    .audit-target-card {
+      background: rgba(14, 18, 30, 0.7);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      padding: 28px 32px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      margin-bottom: 32px;
+    }
+
+    .audit-url-display {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      color: var(--accent-blue);
+      word-break: break-all;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Client Stepper */
+    .stepper-container {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .stepper-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 16px 20px;
+      transition: all 0.3s ease;
+    }
+
+    .stepper-card.active {
+      border-color: rgba(96, 165, 250, 0.6);
+      background: rgba(96, 165, 250, 0.08);
+      box-shadow: 0 0 20px rgba(96, 165, 250, 0.2);
+    }
+
+    .stepper-card.completed {
+      border-color: rgba(52, 211, 153, 0.5);
+      background: rgba(52, 211, 153, 0.06);
+    }
+
+    .stepper-card.failed {
+      border-color: rgba(248, 113, 113, 0.6);
+      background: rgba(248, 113, 113, 0.08);
+    }
+
+    .stepper-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .stepper-title {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: #fff;
+    }
+
+    /* Inspection Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+
+    .metric-card {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .metric-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .metric-value {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #fff;
+      font-family: var(--font-mono);
+    }
+
+    .metadata-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    .metadata-table tr {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .metadata-table td {
+      padding: 12px 0;
+    }
+
+    .findings-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      table-layout: fixed;
+    }
+
+    .findings-table tr {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .findings-table th,
+    .findings-table td {
+      padding: 12px;
+      vertical-align: top;
+      box-sizing: border-box;
+    }
+
+    .findings-table col.col-severity { width: 100px; }
+    .findings-table col.col-rule { width: 15%; }
+    .findings-table col.col-title { width: 28%; }
+    .findings-table col.col-evidence { width: 43%; }
+    .findings-table col.col-fingerprint { width: 14%; }
+
+    .error-banner {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 16px;
+      padding: 24px;
+      color: #f87171;
+      margin-bottom: 32px;
+    }
+
+    .warning-banner {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 16px;
+      padding: 20px 24px;
+      color: #fbbf24;
+      margin-bottom: 32px;
+    }
+
+    .finding-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+    }
+    .badge-critical { background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
+    .badge-serious { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
+    .badge-moderate { background: rgba(96,165,250,0.2); color: #60a5fa; border: 1px solid rgba(96,165,250,0.4); }
+    .badge-minor { background: rgba(52,211,153,0.2); color: #34d399; border: 1px solid rgba(52,211,153,0.4); }
+  </style>
+</head>
+
+<body class="light-theme">
+  <!-- Global Cursor & Noise Background -->
+  <div class="cursor-spotlight" id="cursor-spotlight" aria-hidden="true"></div>
+  <div class="bg-noise" aria-hidden="true"></div>
+  <div class="bg-grid-overlay" aria-hidden="true"></div>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="index.html" class="brand-logo" aria-label="AccessiFix AI Homepage">
+        <span class="logo-text">Accessi<span class="logo-accent">Fix</span> AI</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="index.html#features" class="nav-link">Features</a>
+        <a href="index.html#how-it-works" class="nav-link">How It Works</a>
+        <a href="index.html#demo" class="nav-link">Interactive Demo</a>
+        <a href="index.html#pricing" class="nav-link">Pricing</a>
+      </div>
+
+      <div class="nav-actions" style="display: flex; gap: 12px; align-items: center;">
+        <button id="theme-toggle-btn" class="btn-secondary" style="padding: 8px 16px; font-size: 0.85rem; display: flex; align-items: center; gap: 8px; cursor: pointer;" onclick="toggleTheme()">
+          <i class="fa-solid fa-moon" id="theme-toggle-icon"></i>
+          <span id="theme-toggle-text">Dark Mode</span>
+        </button>
+        <a href="index.html" class="btn-secondary"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back Home</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Audit Workbench Container -->
+  <main class="audit-page-wrapper">
+    <div class="container">
+
+      <!-- Header Section -->
+      <div class="audit-header">
+        <div class="hero-badge">
+          <span class="hero-badge-icon"></span>
+          MILESTONES 1 & 2 — REAL WEBSITE SCANNING ENGINE
+        </div>
+        <h1 class="hero-headline" style="font-size: 2.75rem; margin-bottom: 12px;">
+          Website Audit <span class="gradient-text-blue">Workbench</span>
+        </h1>
+        <p style="color: var(--text-muted); font-size: 1.05rem;">
+          Executing Playwright Chromium browser scanning, axe-core WCAG analysis, Lighthouse scores, and unified normalizer.
+        </p>
+      </div>
+
+      <!-- Target URL Header Card -->
+      <div class="audit-target-card">
+        <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; font-weight: 700; letter-spacing: 0.5px;">Target Inspection Address</div>
+        <form id="audit-change-url-form" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+          <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 280px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 8px 16px;">
+            <i class="fa-solid fa-globe" style="color: var(--accent-blue); font-size: 1.15rem;" aria-hidden="true"></i>
+            <input type="url" id="workbench-url-input" placeholder="https://example.com" required style="flex: 1; font-family: var(--font-mono); font-size: 1.15rem; font-weight: 700; color: var(--text-main); background: transparent; border: none; outline: none; padding: 2px 0;">
+          </div>
+          <button type="submit" class="btn-neon" style="padding: 12px 24px; font-size: 0.875rem; white-space: nowrap;"><i class="fa-solid fa-arrows-rotate"></i> Change Target</button>
+        </form>
+      </div>
+
+      <!-- Error Banner (Hidden by default) -->
+      <div id="error-container" class="error-banner" style="display: none;">
+        <div style="display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.1rem; margin-bottom: 8px;">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <span id="error-title">Preflight Check Failed</span>
+        </div>
+        <p id="error-message" style="margin-bottom: 12px; color: #fca5a5;"></p>
+        <div style="font-size: 0.8rem; opacity: 0.8; font-family: var(--font-mono);" id="error-request-id"></div>
+      </div>
+
+      <!-- Warnings Banner (Hidden by default) -->
+      <div id="warning-container" class="warning-banner" style="display: none;">
+        <div style="display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1rem; margin-bottom: 6px;">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <span>⚠ Scan Completed with Non-Fatal Warnings</span>
+        </div>
+        <ul id="warning-list" style="margin: 0; padding-left: 20px; font-size: 0.875rem;"></ul>
+      </div>
+
+      <!-- Client Stepper Progress Card Grid -->
+      <div class="stepper-container" id="stepper-container">
+        <div class="stepper-card active" id="step-format">
+          <div class="stepper-header">
+            <span>STEP 01</span>
+            <i class="fa-solid fa-circle-notch fa-spin" id="step-icon-format"></i>
+          </div>
+          <div class="stepper-title">URL Format Check</div>
+        </div>
+
+        <div class="stepper-card" id="step-dns">
+          <div class="stepper-header">
+            <span>STEP 02</span>
+            <i class="fa-solid fa-clock" id="step-icon-dns"></i>
+          </div>
+          <div class="stepper-title">DNS Resolution</div>
+        </div>
+
+        <div class="stepper-card" id="step-ip">
+          <div class="stepper-header">
+            <span>STEP 03</span>
+            <i class="fa-solid fa-clock" id="step-icon-ip"></i>
+          </div>
+          <div class="stepper-title">IP Safety Check</div>
+        </div>
+
+        <div class="stepper-card" id="step-preflight">
+          <div class="stepper-header">
+            <span>STEP 04</span>
+            <i class="fa-solid fa-clock" id="step-icon-preflight"></i>
+          </div>
+          <div class="stepper-title">Preflight Bounded GET</div>
+        </div>
+      </div>
+
+      <!-- Preflight Result Panel -->
+      <div id="result-container" style="display: none;">
+        <!-- Metrics Grid -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-label"><i class="fa-solid fa-server" aria-hidden="true"></i> HTTP Status Code</div>
+            <div class="metric-value" id="metric-status" style="color: var(--accent-green);">200 OK</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-label"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Response Latency</div>
+            <div class="metric-value" id="metric-latency" style="color: var(--accent-cyan);">-- ms</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-label"><i class="fa-solid fa-file-code" aria-hidden="true"></i> Received Payload</div>
+            <div class="metric-value" id="metric-bytes" style="color: var(--accent-blue);">-- KB</div>
+          </div>
+        </div>
+
+        <!-- Action Call to Start Full Milestone 2 Scan Job -->
+        <div id="scan-trigger-card" style="text-align: center; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 20px; padding: 32px; margin-bottom: 40px;">
+          <h3 style="font-size: 1.4rem; margin-bottom: 8px;">Preflight Inspection Passed & Ready for Full Audit</h3>
+          <p style="color: var(--text-muted); margin-bottom: 24px; max-width: 600px; margin-left: auto; margin-right: auto;">
+            Target URL has passed all preflight security checks. Launch Playwright Chromium, axe-core WCAG analysis, and Lighthouse scores.
+          </p>
+          <button class="btn-neon" id="start-full-scan-btn" style="padding: 14px 36px; font-size: 1rem;">
+            <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Launch Full Scan Job (POST /api/v1/scans)
+          </button>
+        </div>
+      </div>
+
+      <!-- Scan Execution Status & Results Dashboard (Milestone 2) -->
+      <div id="scan-dashboard" style="display: none;">
+        
+        <!-- Live Scan Status Card -->
+        <div class="audit-target-card" style="border-color: rgba(96, 165, 250, 0.4); margin-bottom: 32px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <div>
+              <span style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted);">Scan Job ID</span>
+              <div style="font-family: var(--font-mono); font-size: 1.1rem; color: var(--text-main); font-weight: 700;" id="scan-id-display">scan_...</div>
+            </div>
+            <div style="text-align: right;">
+              <span style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted);">Status / Stage</span>
+              <div style="font-family: var(--font-mono); font-size: 1.1rem; color: var(--accent-cyan); font-weight: 700; display: flex; align-items: center; justify-content: flex-end;" id="scan-stage-display">
+                <i class="fa-solid fa-circle-notch fa-spin" style="color: var(--accent-cyan); margin-right: 8px;"></i> SCANNING / INITIALIZING
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scores Grid -->
+        <div class="metrics-grid" style="margin-bottom: 12px;">
+          <div class="metric-card">
+            <div class="metric-label"><i class="fa-solid fa-universal-access"></i> Automated Accessibility Score</div>
+            <div class="metric-value" id="score-a11y" style="color: var(--accent-green);">-- / 100</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label"><i class="fa-solid fa-gauge-high"></i> Lighthouse Performance Score</div>
+            <div class="metric-value" id="score-perf" style="color: var(--accent-cyan);">-- / 100</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label"><i class="fa-solid fa-magnifying-glass"></i> Automated SEO Score</div>
+            <div class="metric-value" id="score-seo" style="color: var(--accent-blue);">-- / 100</div>
+          </div>
+        </div>
+        <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 28px; padding: 10px 16px; background: rgba(255,255,255,0.03); border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-circle-info" style="color: var(--accent-cyan);"></i>
+          <span>Scans evaluate machine-detectable issues. Manual accessibility & screen-reader testing is recommended for full WCAG compliance.</span>
+        </div>
+
+        <!-- Screenshots Gallery Panel -->
+        <div class="audit-target-card" style="margin-bottom: 32px;">
+          <h3 style="font-size: 1.15rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-image" style="color: var(--accent-blue);"></i> Evidence Screenshots (Artifact Store)
+          </h3>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;">Viewport Hero Screenshot</div>
+              <div class="evidence-frame" data-state="loading" id="evidence-hero-frame">
+                <div class="evidence-skeleton"></div>
+                <img
+                  id="evidence-hero-img"
+                  class="evidence-thumb"
+                  alt="Viewport Hero Evidence"
+                  loading="lazy"
+                  onload="this.closest('.evidence-frame').dataset.state = 'loaded'"
+                  onerror="if(this.src && !this.src.endsWith('/audit.html')) this.closest('.evidence-frame').dataset.state = 'error'"
+                >
+                <div class="evidence-error-overlay">
+                  <i class="fa-solid fa-triangle-exclamation" style="font-size: 1.5rem;"></i>
+                  <span>Evidence image unavailable</span>
+                  <button class="evidence-retry-btn" onclick="retryEvidenceImage(this)"><i class="fa-solid fa-rotate-right"></i> Retry</button>
+                </div>
+                <button class="evidence-expand-btn" onclick="openLightbox(this.closest('.evidence-frame').querySelector('.evidence-thumb').src, 'Viewport Hero Evidence');" aria-label="Expand screenshot">
+                  <i class="fa-solid fa-magnifying-glass-plus"></i> Click to expand
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;">Full Page Screenshot</div>
+              <div class="evidence-frame" data-state="loading" id="evidence-full-frame">
+                <div class="evidence-skeleton"></div>
+                <img
+                  id="evidence-full-img"
+                  class="evidence-thumb"
+                  alt="Full Page Evidence"
+                  loading="lazy"
+                  onload="this.closest('.evidence-frame').dataset.state = 'loaded'"
+                  onerror="if(this.src && !this.src.endsWith('/audit.html')) this.closest('.evidence-frame').dataset.state = 'error'"
+                >
+                <div class="evidence-error-overlay">
+                  <i class="fa-solid fa-triangle-exclamation" style="font-size: 1.5rem;"></i>
+                  <span>Evidence image unavailable</span>
+                  <button class="evidence-retry-btn" onclick="retryEvidenceImage(this)"><i class="fa-solid fa-rotate-right"></i> Retry</button>
+                </div>
+                <button class="evidence-expand-btn" onclick="openLightbox(this.closest('.evidence-frame').querySelector('.evidence-thumb').src, 'Full Page Evidence');" aria-label="Expand screenshot">
+                  <i class="fa-solid fa-magnifying-glass-plus"></i> Click to expand
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Source-Aware Analysis Panel (Milestone 3.5 Optional GitHub Linking) -->
+        <div class="audit-target-card" style="margin-bottom: 32px; border-color: rgba(168, 85, 247, 0.4);" id="source-link-panel">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+            <div>
+              <h3 style="font-size: 1.2rem; display: flex; align-items: center; gap: 10px; margin: 0 0 6px 0;">
+                <i class="fa-brands fa-github" style="color: #a855f7;"></i> Source-Aware Analysis (GitHub Repository)
+              </h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0; max-width: 650px;">
+                Link a public GitHub repository to correlate rendered DOM clusters with candidate source files (`.tsx`, `.jsx`, `.ts`, `.html`, `.css`).
+              </p>
+            </div>
+            <div id="source-status-badge" style="display: none; background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.4); color: #c084fc; padding: 6px 14px; border-radius: 20px; font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700;">
+              STATUS: NOT LINKED
+            </div>
+          </div>
+
+          <div style="margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+            <input
+              type="url"
+              id="repo-url-input"
+              placeholder="https://github.com/owner/repository"
+              style="flex: 1; min-width: 280px; padding: 10px 16px; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px; color: #fff; font-family: var(--font-mono); font-size: 0.875rem;"
+            >
+            <input
+              type="text"
+              id="repo-branch-input"
+              placeholder="main"
+              value="main"
+              style="width: 100px; padding: 10px 16px; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px; color: #fff; font-family: var(--font-mono); font-size: 0.875rem;"
+            >
+            <button
+              class="btn-neon"
+              id="link-repo-btn"
+              onclick="linkGitHubRepository()"
+              style="padding: 10px 24px; font-size: 0.875rem; background: linear-gradient(135deg, #a855f7, #6366f1);"
+            >
+              <i class="fa-solid fa-link"></i> Link & Correlate Repository
+            </button>
+          </div>
+
+          <div style="margin-top: 14px; display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--text-muted);">
+            <input type="checkbox" id="show-low-confidence-toggle" onchange="if (document.getElementById('scan-id-display').textContent) loadScanClusters(document.getElementById('scan-id-display').textContent);" style="cursor: pointer;">
+            <label for="show-low-confidence-toggle" style="cursor: pointer;">Show low-confidence source matches (Informational only - excluded from AI context)</label>
+          </div>
+
+          <div id="source-progress-container" style="display: none; margin-top: 16px; font-family: var(--font-mono); font-size: 0.8rem; color: #c084fc;">
+            <i class="fa-solid fa-circle-notch fa-spin"></i> <span id="source-progress-text">Analyzing repository source files...</span>
+          </div>
+
+          <div id="source-summary-container" style="display: none; margin-top: 16px; padding: 14px; background: rgba(168, 85, 247, 0.08); border-radius: 10px; border: 1px solid rgba(168, 85, 247, 0.2); font-size: 0.85rem;">
+            <div style="font-weight: 700; color: #e9d5ff; margin-bottom: 4px;" id="source-repo-title">Repository Linked: example/repo (main)</div>
+            <div style="color: var(--text-muted); font-size: 0.8rem;" id="source-summary-details">Commit: sha_... | Scanned 84 files | Found 3 candidate matches</div>
+          </div>
+        </div>
+
+        <!-- Root-Cause Clusters Panel (Milestone 3 Differentiating Feature) -->
+        <div class="audit-target-card" style="margin-bottom: 32px;" id="clusters-panel">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <h3 style="font-size: 1.2rem; display: flex; align-items: center; gap: 10px; margin: 0 0 4px 0;">
+                <i class="fa-solid fa-layer-group" style="color: var(--accent-blue);"></i> Root-Cause Clusters (<span id="clusters-count">0</span>)
+              </h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">
+                Deterministically grouped patterns & bottlenecks ranked by remediation priority score.
+              </p>
+            </div>
+          </div>
+          <div id="clusters-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+            <div style="padding: 24px; text-align: center; color: var(--text-muted); grid-column: 1 / -1;">
+              No root-cause clusters available yet. Launch scan job to generate clusters.
+            </div>
+          </div>
+        </div>
+
+        <!-- Unified Findings Table Panel -->
+        <div class="audit-target-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+            <h3 style="font-size: 1.15rem; display: flex; align-items: center; gap: 10px; margin: 0;">
+              <i class="fa-solid fa-list-check" style="color: var(--accent-teal);"></i> Unified Normalized Findings (<span id="findings-count">0</span>)
+            </h3>
+            <!-- Category Filter Chips -->
+            <div style="display: flex; gap: 8px;" id="filter-chips-container">
+              <button class="filter-chip active" onclick="filterFindings('all', this)">All (<span id="count-all">0</span>)</button>
+              <button class="filter-chip" onclick="filterFindings('accessibility', this)">Accessibility (<span id="count-a11y">0</span>)</button>
+              <button class="filter-chip" onclick="filterFindings('performance', this)">Performance (<span id="count-perf">0</span>)</button>
+              <button class="filter-chip" onclick="filterFindings('seo', this)">SEO (<span id="count-seo">0</span>)</button>
+            </div>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="findings-table" id="findings-table">
+              <colgroup>
+                <col class="col-severity">
+                <col class="col-rule">
+                <col class="col-title">
+                <col class="col-evidence">
+                <col class="col-fingerprint">
+              </colgroup>
+              <thead>
+                <tr style="border-bottom: 2px solid rgba(255,255,255,0.15); text-align: left;">
+                  <th style="padding: 12px; color: var(--text-muted); text-align: center;">Severity</th>
+                  <th style="padding: 12px; color: var(--text-muted);">Rule / Source</th>
+                  <th style="padding: 12px; color: var(--text-muted);">Title & Description</th>
+                  <th style="padding: 12px; color: var(--text-muted);">Evidence Type & Target</th>
+                  <th style="padding: 12px; color: var(--text-muted);">Fingerprint</th>
+                </tr>
+              </thead>
+              <tbody id="findings-body">
+                <tr>
+                  <td colspan="5" style="padding: 24px; text-align: center; color: var(--text-muted);">No findings loaded yet. Launch scan job to inspect website.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Interactive AI Fix Side Drawer Overlay -->
+  <div id="fix-drawer-backdrop" class="fix-drawer-backdrop" onclick="closeFixDrawer()"></div>
+  <div id="fix-drawer" class="fix-drawer">
+    <div class="fix-drawer-header">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--accent-blue); font-size: 1.25rem;"></i>
+        <div>
+          <h3 style="margin: 0; font-size: 1.2rem;" id="drawer-title">Cluster Fix Recommendation</h3>
+          <div style="font-size: 0.75rem; color: var(--text-muted);" id="drawer-subtitle">Rendered-element suggestion (URL-Only Mode)</div>
+        </div>
+      </div>
+      <button class="fix-drawer-close-btn" onclick="closeFixDrawer()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="fix-drawer-body" id="fix-drawer-body">
+      <!-- Content populated dynamically -->
+    </div>
+  </div>
+
+  <script>
+    // Theme Switcher Logic (Default: Light Mode)
+    function initTheme() {
+      const savedTheme = localStorage.getItem('accessifix_theme');
+      const body = document.body;
+      const icon = document.getElementById('theme-toggle-icon');
+      const text = document.getElementById('theme-toggle-text');
+
+      if (savedTheme === 'dark') {
+        body.classList.remove('light-theme');
+        if (icon) icon.className = 'fa-solid fa-sun';
+        if (text) text.textContent = 'Light Mode';
+      } else {
+        body.classList.add('light-theme');
+        if (icon) icon.className = 'fa-solid fa-moon';
+        if (text) text.textContent = 'Dark Mode';
+      }
+    }
+
+    window.toggleTheme = function() {
+      const body = document.body;
+      const icon = document.getElementById('theme-toggle-icon');
+      const text = document.getElementById('theme-toggle-text');
+
+      if (body.classList.contains('light-theme')) {
+        body.classList.remove('light-theme');
+        localStorage.setItem('accessifix_theme', 'dark');
+        if (icon) icon.className = 'fa-solid fa-sun';
+        if (text) text.textContent = 'Light Mode';
+      } else {
+        body.classList.add('light-theme');
+        localStorage.setItem('accessifix_theme', 'light');
+        if (icon) icon.className = 'fa-solid fa-moon';
+        if (text) text.textContent = 'Dark Mode';
+      }
+    };
+
+    initTheme();
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      let sessionUrl = '';
+      try {
+        sessionUrl = sessionStorage.getItem('accessifix_target_url') || '';
+      } catch (e) {}
+
+      let rawUrl = params.get('url') || sessionUrl;
+
+      const targetUrlText = document.getElementById('target-url-text');
+      const workbenchInput = document.getElementById('workbench-url-input');
+      const changeForm = document.getElementById('audit-change-url-form');
+
+      if (changeForm) {
+        changeForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          let newUrl = workbenchInput ? workbenchInput.value.trim() : '';
+          if (!newUrl) {
+            if (workbenchInput) workbenchInput.focus();
+            return;
+          }
+          if (!newUrl.startsWith('http://') && !newUrl.startsWith('https://')) {
+            newUrl = 'https://' + newUrl;
+          }
+          try {
+            sessionStorage.setItem('accessifix_target_url', newUrl);
+          } catch (err) {}
+          
+          if (targetUrlText) targetUrlText.textContent = newUrl;
+          if (workbenchInput) workbenchInput.value = newUrl;
+
+          // Reset UI views and re-run preflight
+          document.getElementById('error-container').style.display = 'none';
+          document.getElementById('warning-container').style.display = 'none';
+          document.getElementById('result-container').style.display = 'none';
+          document.getElementById('scan-dashboard').style.display = 'none';
+          document.getElementById('scan-trigger-card').style.display = 'block';
+
+          runPreflightAudit(newUrl);
+        });
+      }
+
+      if (!rawUrl || rawUrl.trim() === '') {
+        if (targetUrlText) targetUrlText.textContent = 'Enter a target URL above to inspect website...';
+        if (workbenchInput) {
+          workbenchInput.placeholder = 'Type target website URL here...';
+          workbenchInput.focus();
+        }
+        return;
+      }
+
+      rawUrl = rawUrl.trim();
+      if (!rawUrl.startsWith('http://') && !rawUrl.startsWith('https://')) {
+        rawUrl = 'https://' + rawUrl;
+      }
+
+      try {
+        sessionStorage.setItem('accessifix_target_url', rawUrl);
+      } catch (e) {}
+
+      if (targetUrlText) targetUrlText.textContent = rawUrl;
+      if (workbenchInput) workbenchInput.value = rawUrl;
+
+      runPreflightAudit(rawUrl);
+    });
+
+    function setStepState(stepId, state) {
+      const card = document.getElementById(`step-${stepId}`);
+      const icon = document.getElementById(`step-icon-${stepId}`);
+      if (!card || !icon) return;
+
+      card.className = `stepper-card ${state}`;
+      if (state === 'active') {
+        icon.className = 'fa-solid fa-circle-notch fa-spin';
+      } else if (state === 'completed') {
+        icon.className = 'fa-solid fa-circle-check';
+        icon.style.color = '#34d399';
+      } else if (state === 'failed') {
+        icon.className = 'fa-solid fa-circle-xmark';
+        icon.style.color = '#f87171';
+      }
+    }
+
+    function setAllStepsFailed() {
+      ['format', 'dns', 'ip', 'preflight'].forEach(step => setStepState(step, 'failed'));
+    }
+
+    function showError(msg, code, reqId) {
+      const errorContainer = document.getElementById('error-container');
+      const errorMessage = document.getElementById('error-message');
+      const errorRequestId = document.getElementById('error-request-id');
+
+      if (errorContainer && errorMessage) {
+        errorContainer.style.display = 'block';
+        errorMessage.textContent = msg || 'An unexpected error occurred.';
+        if (errorRequestId) errorRequestId.textContent = reqId ? `Request ID: ${reqId}` : '';
+      }
+    }
+
+    const API_BASE_URL = window.ACCESSIFIX_API_BASE || 
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+        ? 'http://localhost:5000' 
+        : window.location.origin);
+
+    async function runPreflightAudit(url) {
+      setStepState('format', 'active');
+      setTimeout(() => setStepState('format', 'completed'), 150);
+      setTimeout(() => setStepState('dns', 'active'), 200);
+      setTimeout(() => setStepState('dns', 'completed'), 350);
+      setTimeout(() => setStepState('ip', 'active'), 400);
+      setTimeout(() => setStepState('ip', 'completed'), 550);
+      setTimeout(() => setStepState('preflight', 'active'), 600);
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/v1/preflight`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          setStepState('preflight', 'failed');
+          showError(data.message || 'Preflight inspection failed', data.error, data.requestId);
+          return;
+        }
+
+        setStepState('preflight', 'completed');
+        renderPreflightResults(data);
+
+      } catch (err) {
+        setStepState('preflight', 'failed');
+        showError(`Unable to connect to AccessiFix Backend API (${API_BASE_URL}).`, 'CONNECTION_ERROR');
+      }
+    }
+
+    function renderPreflightResults(data) {
+      const resultContainer = document.getElementById('result-container');
+      if (!resultContainer) return;
+
+      resultContainer.style.display = 'block';
+      document.getElementById('metric-status').textContent = `${data.connection.statusCode} OK`;
+      document.getElementById('metric-latency').textContent = `${data.connection.latencyMs} ms`;
+      document.getElementById('metric-bytes').textContent = `${(data.document.receivedBytes / 1024).toFixed(1)} KB`;
+
+      const startScanBtn = document.getElementById('start-full-scan-btn');
+      if (startScanBtn) {
+        startScanBtn.addEventListener('click', async () => {
+          try {
+            startScanBtn.disabled = true;
+            startScanBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Submitting Scan Job...';
+
+            const scanRes = await fetch(`${API_BASE_URL}/api/v1/scans`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ url: data.target.originalUrl, device: 'desktop' })
+            });
+
+            const scanData = await scanRes.json();
+            if (!scanRes.ok) {
+              alert(`Scan submission failed: ${scanData.message}`);
+              startScanBtn.disabled = false;
+              startScanBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Launch Full Scan Job';
+              return;
+            }
+
+            document.getElementById('scan-trigger-card').style.display = 'none';
+            document.getElementById('scan-dashboard').style.display = 'block';
+            document.getElementById('scan-id-display').textContent = scanData.scanId;
+
+            startPollingScanResults(scanData.scanId);
+          } catch (err) {
+            alert('Failed to submit scan job to backend server.');
+            startScanBtn.disabled = false;
+          }
+        });
+      }
+    }
+
+    async function linkGitHubRepository() {
+      const repoUrl = document.getElementById('repo-url-input').value;
+      const branch = document.getElementById('repo-branch-input').value;
+      const scanId = document.getElementById('scan-id-display').textContent;
+      const linkBtn = document.getElementById('link-repo-btn');
+      const progressContainer = document.getElementById('source-progress-container');
+      const progressText = document.getElementById('source-progress-text');
+      const summaryContainer = document.getElementById('source-summary-container');
+      const badge = document.getElementById('source-status-badge');
+
+      if (!repoUrl) {
+        alert('Please enter a valid public GitHub repository URL.');
+        return;
+      }
+
+      linkBtn.disabled = true;
+      progressContainer.style.display = 'block';
+      summaryContainer.style.display = 'none';
+      if (badge) {
+        badge.style.display = 'block';
+        badge.textContent = 'STATUS: LINKING...';
+      }
+
+      const payload = { repositoryUrl: repoUrl };
+      if (branch && branch.trim()) {
+        payload.branch = branch.trim();
+      }
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/v1/scans/${encodeURIComponent(scanId)}/link-repo`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          alert(`Repository linking failed: ${data.message || 'Error'}`);
+          linkBtn.disabled = false;
+          progressContainer.style.display = 'none';
+          return;
+        }
+
+        pollSourceScanStatus(scanId);
+      } catch (err) {
+        alert('Failed to connect to backend repository linking service.');
+        linkBtn.disabled = false;
+        progressContainer.style.display = 'none';
+      }
+    }
+
+    async function pollSourceScanStatus(scanId) {
+      const linkBtn = document.getElementById('link-repo-btn');
+      const progressContainer = document.getElementById('source-progress-container');
+      const progressText = document.getElementById('source-progress-text');
+      const summaryContainer = document.getElementById('source-summary-container');
+      const badge = document.getElementById('source-status-badge');
+
+      for (let i = 0; i < 30; i++) {
+        await new Promise(r => setTimeout(r, 2000));
+        try {
+          const res = await fetch(`${API_BASE_URL}/api/v1/scans/${encodeURIComponent(scanId)}/source`);
+          const data = await res.json();
+
+          if (!res.ok) continue;
+
+          progressText.textContent = `Stage: ${data.stage} | Scanned ${data.progress?.filesScanned || 0} files...`;
+
+          if (data.status === 'COMPLETED') {
+            progressContainer.style.display = 'none';
+            summaryContainer.style.display = 'block';
+            if (badge) {
+              badge.textContent = 'STATUS: REPO LINKED';
+              badge.style.borderColor = 'rgba(74, 222, 128, 0.4)';
+              badge.style.color = '#4ade80';
+            }
+
+            if (linkBtn) {
+              linkBtn.disabled = true;
+              linkBtn.innerHTML = '<i class="fa-solid fa-check"></i> ✓ Repository Linked';
+              linkBtn.style.opacity = '0.75';
+            }
+
+            const repoInput = document.getElementById('repo-url-input');
+            const branchInput = document.getElementById('repo-branch-input');
+            if (repoInput) repoInput.disabled = true;
+            if (branchInput) branchInput.disabled = true;
+
+            document.getElementById('source-repo-title').textContent = `Repository Linked: ${data.repository.owner}/${data.repository.repo} (${data.repository.branch})`;
+            document.getElementById('source-summary-details').textContent = `Commit SHA: ${data.repository.commitSha} | Files Scanned: ${data.summary.filesScanned} | Candidate Matches: ${data.summary.candidateMatches} (High: ${data.summary.highConfidenceMatches}, Med: ${data.summary.mediumConfidenceMatches})`;
+
+            loadScanClusters(scanId);
+            break;
+          } else if (data.status === 'FAILED') {
+            progressContainer.style.display = 'none';
+            alert(`Source scan failed: ${data.warnings?.[0] || 'Unknown error'}`);
+            linkBtn.disabled = false;
+            break;
+          }
+        } catch (e) {
+          // Keep polling
+        }
+      }
+    }
+
+    // Bounded elapsed-time polling loop (MAX_POLL_DURATION_MS = 210000 ms)
+    async function startPollingScanResults(scanId) {
+      const MAX_POLL_DURATION_MS = 210000;
+      const startTime = Date.now();
+
+      while (Date.now() - startTime < MAX_POLL_DURATION_MS) {
+        try {
+          const res = await fetch(`${API_BASE_URL}/api/v1/scans/${encodeURIComponent(scanId)}`);
+          const scan = await res.json();
+
+          if (!res.ok) {
+            document.getElementById('scan-stage-display').innerHTML = `<i class="fa-solid fa-circle-xmark" style="color: #f87171; margin-right: 8px;"></i> ERROR (${scan.error || 'FAILED'})`;
+            showError(scan.message || 'Scan polling failed', scan.error, scan.requestId);
+            return;
+          }
+
+          document.getElementById('scan-stage-display').innerHTML = `<i class="fa-solid fa-circle-notch fa-spin" style="color: var(--accent-cyan); margin-right: 8px;"></i> ${scan.status} / ${scan.stage || 'PROCESSING'}`;
+
+          // Non-fatal warnings banner rendering
+          if (scan.warnings && scan.warnings.length > 0) {
+            const warnBanner = document.getElementById('warning-container');
+            const warnList = document.getElementById('warning-list');
+            if (warnBanner && warnList) {
+              warnBanner.style.display = 'block';
+              warnList.innerHTML = scan.warnings.map(w => `<li><strong>${w.code}</strong>: ${escapeHtml(w.message)}</li>`).join('');
+            }
+          }
+
+          if (scan.status === 'COMPLETED' || scan.status === 'FAILED') {
+            renderFinalScanDashboard(scan);
+            return;
+          }
+
+        } catch (err) {
+          // Retry polling gracefully on temporary network drops
+        }
+
+        await new Promise(r => setTimeout(r, 2000));
+      }
+
+      showError('Scan polling timed out after 210 seconds.', 'POLLING_TIMEOUT');
+    }
+
+    function renderFinalScanDashboard(scan) {
+      if (scan.status === 'FAILED') {
+        document.getElementById('scan-stage-display').innerHTML = `<i class="fa-solid fa-circle-xmark" style="color: #f87171; margin-right: 8px;"></i> FAILED (${scan.error?.code || 'ERROR'})`;
+        showError(scan.error?.message || 'Scan execution failed on server.', scan.error?.code);
+        return;
+      }
+
+      document.getElementById('scan-stage-display').innerHTML = `<i class="fa-solid fa-circle-check" style="color: #34d399; margin-right: 8px;"></i> COMPLETED`;
+
+      // Scores
+      document.getElementById('score-a11y').textContent = scan.scores?.lighthouse?.accessibility !== null ? `${scan.scores.lighthouse.accessibility} / 100` : 'N/A';
+      document.getElementById('score-perf').textContent = scan.scores?.lighthouse?.performance !== null ? `${scan.scores.lighthouse.performance} / 100` : 'N/A';
+      document.getElementById('score-seo').textContent = scan.scores?.lighthouse?.seo !== null ? `${scan.scores.lighthouse.seo} / 100` : 'N/A';
+
+      // Screenshots evidence
+      const heroImg = document.getElementById('evidence-hero-img');
+      const heroFrame = document.getElementById('evidence-hero-frame');
+      if (scan.evidence?.hero && heroImg) {
+        if (heroFrame) heroFrame.dataset.state = 'loading';
+        heroImg.src = scan.evidence.hero.startsWith('http') ? scan.evidence.hero : `${API_BASE_URL}${scan.evidence.hero}`;
+      } else if (heroFrame) {
+        heroFrame.dataset.state = 'error';
+      }
+
+      const fullImg = document.getElementById('evidence-full-img');
+      const fullFrame = document.getElementById('evidence-full-frame');
+      if (scan.evidence?.fullPage && fullImg) {
+        if (fullFrame) fullFrame.dataset.state = 'loading';
+        fullImg.src = scan.evidence.fullPage.startsWith('http') ? scan.evidence.fullPage : `${API_BASE_URL}${scan.evidence.fullPage}`;
+      } else if (fullFrame) {
+        fullFrame.dataset.state = 'error';
+      }
+
+      // Root-Cause Clusters (Milestone 3)
+      renderClusters(scan.scanId, scan.clusters || []);
+
+      // Unified Findings Table
+      currentRawFindings = scan.findings || [];
+
+      // Update category counts
+      document.getElementById('count-all').textContent = currentRawFindings.length;
+      document.getElementById('count-a11y').textContent = currentRawFindings.filter(f => f.category === 'accessibility').length;
+      document.getElementById('count-perf').textContent = currentRawFindings.filter(f => f.category === 'performance').length;
+      document.getElementById('count-seo').textContent = currentRawFindings.filter(f => f.category === 'seo').length;
+
+      renderFilteredFindingsTable();
+    }
+
+    let currentRawFindings = [];
+    let currentCategoryFilter = 'all';
+
+    function getEvidenceTypeBadge(f) {
+      if (f.selectors && f.selectors.length > 0) {
+        return `<div class="evidence-type-tag tag-dom"><i class="fa-solid fa-code"></i> Target Selector</div>`;
+      }
+      if (f.htmlSnippets && f.htmlSnippets.length > 0 && f.htmlSnippets[0].startsWith('Resource: ')) {
+        return `<div class="evidence-type-tag tag-resource"><i class="fa-solid fa-file-code"></i> Affected Resource</div>`;
+      }
+      if (f.category === 'seo' || f.ruleId.includes('meta') || f.ruleId.includes('title') || f.ruleId.includes('canonical')) {
+        return `<div class="evidence-type-tag tag-meta"><i class="fa-solid fa-tags"></i> DOM Metadata</div>`;
+      }
+      return `<div class="evidence-type-tag tag-metric"><i class="fa-solid fa-chart-simple"></i> Diagnostic Summary</div>`;
+    }
+
+    window.filterFindings = function(category, btn) {
+      currentCategoryFilter = category;
+      const chips = document.querySelectorAll('.filter-chip');
+      chips.forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderFilteredFindingsTable();
+    };
+
+    function renderFilteredFindingsTable() {
+      const tbody = document.getElementById('findings-body');
+      if (!tbody) return;
+
+      const filtered = currentCategoryFilter === 'all'
+        ? currentRawFindings
+        : currentRawFindings.filter(f => f.category === currentCategoryFilter);
+
+      document.getElementById('findings-count').textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="padding: 24px; text-align: center; color: var(--accent-green);"><i class="fa-solid fa-circle-check"></i> No ${currentCategoryFilter !== 'all' ? currentCategoryFilter : ''} findings detected!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(f => `
+        <tr style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+          <td style="padding: 12px; text-align: center; vertical-align: top;"><span class="finding-badge badge-${f.severity}">${f.severity}</span></td>
+          <td style="padding: 12px; font-family: var(--font-mono); font-size: 0.8rem; word-break: break-word; vertical-align: top;">
+            <div><strong>${escapeHtml(f.ruleId)}</strong></div>
+            <div style="color: var(--text-muted); font-size: 0.75rem;">Source: ${f.source}</div>
+          </td>
+          <td style="padding: 12px; word-break: break-word; vertical-align: top;">
+            <div style="font-weight: 600; color: var(--text-main); line-height: 1.3;">${escapeHtml(f.title)}</div>
+            <div style="color: var(--text-muted); font-size: 0.8rem; margin-top: 4px; line-height: 1.4;">${escapeHtml(f.description)}</div>
+          </td>
+          <td style="padding: 12px; font-family: var(--font-mono); font-size: 0.75rem; word-break: break-all; vertical-align: top;">
+            ${getEvidenceTypeBadge(f)}
+            ${f.selectors && f.selectors.length ? `<div style="margin-top: 2px;"><code>${escapeHtml(f.selectors.join(', '))}</code></div>` : ''}
+            ${f.htmlSnippets && f.htmlSnippets.length ? (
+              f.htmlSnippets[0].startsWith('Resource: ')
+                ? `<div style="color: var(--accent-cyan); font-weight: 500; word-break: break-all; margin-top: 2px;"><code>${escapeHtml(f.htmlSnippets[0].replace('Resource: ', ''))}</code></div>`
+                : `<div style="color: var(--text-dim); margin-top: 4px; word-break: break-all;">Code: <code>${escapeHtml(f.htmlSnippets[0])}</code></div>`
+            ) : ''}
+          </td>
+          <td style="padding: 12px; font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-blue); word-break: break-all; vertical-align: top;">${f.fingerprint}</td>
+        </tr>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+
+  <!-- Full-Screen Screenshot Lightbox Modal (WhatsApp Style Zoom & Pan) -->
+  <div id="lightbox-modal" onclick="closeLightbox()" style="display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(5, 7, 15, 0.94); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); align-items: center; justify-content: center; overflow: hidden; user-select: none;">
+    
+    <!-- Top WhatsApp-Style Control Toolbar -->
+    <div onclick="event.stopPropagation();" style="position: absolute; top: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(12px); padding: 8px 20px; border-radius: 30px; border: 1px solid rgba(255, 255, 255, 0.2); z-index: 100001; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+      <button onclick="zoomLightbox(-0.25)" style="background: none; border: none; color: #fff; cursor: pointer; font-size: 1.1rem; padding: 4px 8px;" title="Zoom Out"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+      <span id="lightbox-zoom-badge" style="color: var(--accent-cyan); font-family: var(--font-mono); font-size: 0.85rem; font-weight: 700; min-width: 48px; text-align: center;">100%</span>
+      <button onclick="zoomLightbox(0.25)" style="background: none; border: none; color: #fff; cursor: pointer; font-size: 1.1rem; padding: 4px 8px;" title="Zoom In"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+      <div style="width: 1px; height: 16px; background: rgba(255,255,255,0.2);"></div>
+      <button onclick="resetLightboxZoom()" style="background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.9rem; padding: 4px 8px;" title="Reset Zoom"><i class="fa-solid fa-rotate-left"></i></button>
+      <div style="width: 1px; height: 16px; background: rgba(255,255,255,0.2);"></div>
+      <button onclick="closeLightbox()" style="background: none; border: none; color: #f87171; cursor: pointer; font-size: 1.2rem; padding: 4px 8px;" title="Close Preview"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <!-- Image Pan Viewport Container -->
+    <div id="lightbox-viewport" onclick="event.stopPropagation();" style="width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: grab;">
+      <img id="lightbox-image" style="max-width: 90vw; max-height: 85vh; border-radius: 10px; box-shadow: 0 25px 70px rgba(0,0,0,0.9); border: 1px solid rgba(255,255,255,0.2); object-fit: contain; transform-origin: center center; transition: transform 0.1s ease-out;" src="" alt="Evidence Screenshot Preview">
+    </div>
+
+    <!-- Bottom Guidance Note -->
+    <div style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); color: var(--text-muted); font-size: 0.8rem; font-family: var(--font-mono); background: rgba(0,0,0,0.6); padding: 6px 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); pointer-events: none;">
+      Scroll wheel / Pinch to zoom • Drag to pan • Double-click to toggle zoom • ESC to close
+    </div>
+  </div>
+
+  <script>
+    // Image Lightbox Preview Modal & Evidence Frame Logic
+    window.retryEvidenceImage = function(btn) {
+      const frame = btn.closest('.evidence-frame');
+      const img = frame ? frame.querySelector('.evidence-thumb') : null;
+      if (!frame || !img) return;
+      frame.dataset.state = 'loading';
+      try {
+        const url = new URL(img.src, window.location.href);
+        url.searchParams.set('_retry', Date.now().toString());
+        img.src = url.toString();
+      } catch (e) {
+        if (img.src) img.src = img.src + '?_retry=' + Date.now();
+      }
+    };
+
+    // WhatsApp-Style Zoomable Lightbox Logic
+    let currentScale = 1.0;
+    let currentTranslateX = 0;
+    let currentTranslateY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    function applyTransform() {
+      const img = document.getElementById('lightbox-image');
+      const badge = document.getElementById('lightbox-zoom-badge');
+      const viewport = document.getElementById('lightbox-viewport');
+      if (!img) return;
+
+      img.style.transform = `translate(${currentTranslateX}px, ${currentTranslateY}px) scale(${currentScale})`;
+      if (badge) badge.textContent = `${Math.round(currentScale * 100)}%`;
+
+      if (viewport) {
+        viewport.style.cursor = currentScale > 1.0 ? (isDragging ? 'grabbing' : 'grab') : 'default';
+      }
+    }
+
+    window.zoomLightbox = function(delta) {
+      currentScale = Math.min(Math.max(currentScale + delta, 1.0), 4.0);
+      if (currentScale === 1.0) {
+        currentTranslateX = 0;
+        currentTranslateY = 0;
+      }
+      applyTransform();
+    };
+
+    window.resetLightboxZoom = function() {
+      currentScale = 1.0;
+      currentTranslateX = 0;
+      currentTranslateY = 0;
+      applyTransform();
+    };
+
+    window.openLightbox = function(src, alt) {
+      const modal = document.getElementById('lightbox-modal');
+      const img = document.getElementById('lightbox-image');
+      if (!src || !modal || !img) return;
+      if (src.endsWith('/audit.html') || src.endsWith('/audit') || src === window.location.href) return;
+
+      img.src = src;
+      img.alt = alt || 'Evidence Screenshot Preview';
+      resetLightboxZoom();
+      modal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    };
+
+    window.closeLightbox = function() {
+      const modal = document.getElementById('lightbox-modal');
+      const img = document.getElementById('lightbox-image');
+      if (!modal) return;
+      modal.style.display = 'none';
+      document.body.style.overflow = '';
+      if (img) img.src = '';
+      resetLightboxZoom();
+    };
+
+    // Initialize Event Listeners for Mouse Wheel, Drag & Touch Pan
+    document.addEventListener('DOMContentLoaded', () => {
+      const viewport = document.getElementById('lightbox-viewport');
+      const img = document.getElementById('lightbox-image');
+      const modal = document.getElementById('lightbox-modal');
+
+      if (viewport && img) {
+        // Prevent web page scrolling on wheel zoom
+        viewport.addEventListener('wheel', (e) => {
+          if (modal && modal.style.display === 'flex') {
+            e.preventDefault();
+            const delta = e.deltaY < 0 ? 0.2 : -0.2;
+            window.zoomLightbox(delta);
+          }
+        }, { passive: false });
+
+        // Double click to toggle 100% vs 250% zoom
+        img.addEventListener('dblclick', (e) => {
+          e.stopPropagation();
+          if (currentScale > 1.0) {
+            resetLightboxZoom();
+          } else {
+            currentScale = 2.5;
+            applyTransform();
+          }
+        });
+
+        // Mouse Drag to Pan when Zoomed In
+        viewport.addEventListener('mousedown', (e) => {
+          if (currentScale > 1.0) {
+            isDragging = true;
+            startX = e.clientX - currentTranslateX;
+            startY = e.clientY - currentTranslateY;
+            applyTransform();
+          }
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (isDragging && currentScale > 1.0) {
+            e.preventDefault();
+            currentTranslateX = e.clientX - startX;
+            currentTranslateY = e.clientY - startY;
+            applyTransform();
+          }
+        });
+
+        window.addEventListener('mouseup', () => {
+          if (isDragging) {
+            isDragging = false;
+            applyTransform();
+          }
+        });
+
+        // Touch Drag for Mobile Devices
+        viewport.addEventListener('touchstart', (e) => {
+          if (currentScale > 1.0 && e.touches.length === 1) {
+            isDragging = true;
+            startX = e.touches[0].clientX - currentTranslateX;
+            startY = e.touches[0].clientY - currentTranslateY;
+          }
+        }, { passive: true });
+
+        viewport.addEventListener('touchmove', (e) => {
+          if (isDragging && currentScale > 1.0 && e.touches.length === 1) {
+            currentTranslateX = e.touches[0].clientX - startX;
+            currentTranslateY = e.touches[0].clientY - startY;
+            applyTransform();
+          }
+        }, { passive: true });
+
+        viewport.addEventListener('touchend', () => {
+          isDragging = false;
+        });
+      }
+    });
+
+    window.renderClusters = function(scanId, clusters) {
+      const container = document.getElementById('clusters-container');
+      const countDisplay = document.getElementById('clusters-count');
+      if (!container) return;
+
+      if (countDisplay) countDisplay.textContent = clusters ? clusters.length : 0;
+
+      if (!clusters || clusters.length === 0) {
+        container.innerHTML = `
+          <div style="padding: 24px; text-align: center; color: var(--text-muted); grid-column: 1 / -1;">
+            No root-cause clusters detected for this scan target.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = clusters.map(c => {
+        const priorityClass = `priority-${c.priority || 'low'}`;
+        const confidenceText = c.confidenceLevel ? `${c.confidenceLevel.toUpperCase()} CONFIDENCE` : 'HIGH CONFIDENCE';
+
+        const showLow = document.getElementById('show-low-confidence-toggle')?.checked || false;
+        const visibleMatches = (c.sourceMatches || []).filter(m => m.confidence !== 'low' || showLow);
+        const topMatch = visibleMatches[0];
+
+        const matchLabel = topMatch
+          ? topMatch.confidence === 'high'
+            ? '<i class="fa-brands fa-github" style="color: #a855f7;"></i> Possible Source Match — Unverified'
+            : topMatch.confidence === 'medium'
+            ? '<i class="fa-solid fa-triangle-exclamation" style="color: #fde047;"></i> Medium Confidence Source Match — Unverified'
+            : '<i class="fa-solid fa-circle-info" style="color: var(--text-muted);"></i> Low Confidence Source Match (Informational Only)'
+          : '';
+
+        return `
+          <div class="cluster-card" id="cluster-card-${c.id}">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; gap: 8px;">
+                <span class="priority-pill ${priorityClass}">
+                  <i class="fa-solid fa-fire"></i> ${c.priority ? c.priority.toUpperCase() : 'LOW'} PRIORITY (${c.priorityScore || 0})
+                </span>
+                <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">${confidenceText}</span>
+              </div>
+              <h4 style="margin: 0 0 8px 0; font-size: 1.05rem; font-weight: 700; color: var(--text-main); line-height: 1.3;">
+                ${escapeHtml(c.label)}: ${escapeHtml((c.ruleIds || []).join(', '))}
+              </h4>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; font-family: var(--font-mono); word-break: break-all;">
+                ${c.selectors && c.selectors.length > 0 ? escapeHtml(c.selectors[0]) : (c.resources && c.resources[0] ? escapeHtml(c.resources[0]) : 'Document Root')}
+              </div>
+              <div style="font-size: 0.78rem; opacity: 0.9; margin-bottom: 12px; line-height: 1.4;">
+                <i class="fa-solid fa-circle-info" style="color: var(--accent-blue);"></i> ${escapeHtml(c.priorityReason || '')}
+              </div>
+
+              ${topMatch ? `
+                <div style="margin: 10px 0; padding: 8px 12px; background: rgba(168, 85, 247, 0.12); border: 1px solid rgba(168, 85, 247, 0.3); border-radius: 8px; font-size: 0.78rem;">
+                  <div style="font-weight: 700; color: #e9d5ff; display: flex; align-items: center; gap: 6px;">
+                    ${matchLabel}
+                  </div>
+                  <div style="font-family: var(--font-mono); color: #c084fc; margin-top: 4px; word-break: break-all;">
+                    ${escapeHtml(topMatch.filePath)}:${topMatch.lineNumber}
+                    <span style="opacity: 0.8; font-size: 0.7rem; margin-left: 6px;">(Commit: ${topMatch.commitSha.substring(0, 7)})</span>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-main);">
+                <i class="fa-solid fa-layer-group" style="color: var(--accent-blue);"></i> ${c.instanceCount} ${c.instanceCount === 1 ? 'Instance' : 'Instances'} Affected
+              </span>
+              <button class="btn-neon" style="padding: 8px 14px; font-size: 0.8rem;" onclick="generateFixForCluster('${scanId}', '${c.id}', this)">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI Fix & Preview
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.generateFixForCluster = async function(scanId, clusterId, btn) {
+      if (!scanId || !clusterId || !btn) return;
+      const originalText = btn.innerHTML;
+      try {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Generating Fix...';
+
+        const res = await fetch(`${API_BASE_URL}/api/v1/scans/${encodeURIComponent(scanId)}/clusters/${encodeURIComponent(clusterId)}/fix`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          alert(`Fix generation failed: ${data.message || 'Error'}`);
+          btn.disabled = false;
+          btn.innerHTML = originalText;
+          return;
+        }
+
+        openFixDrawer(data);
+      } catch (err) {
+        alert('Failed to request fix recommendation from backend server.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+      }
+    };
+
+    window.openFixDrawer = function(fixData) {
+      const backdrop = document.getElementById('fix-drawer-backdrop');
+      const drawer = document.getElementById('fix-drawer');
+      const body = document.getElementById('fix-drawer-body');
+      const subtitle = document.getElementById('drawer-subtitle');
+      if (!backdrop || !drawer || !body || !fixData) return;
+
+      const recommendation = fixData.recommendation || {};
+      const provider = fixData.provider || 'fallback';
+      const cached = fixData.cached || false;
+      const isSourceMode = fixData.sourceMode === 'source';
+      const loc = fixData.sourceLocation;
+
+      if (subtitle) {
+        subtitle.textContent = isSourceMode
+          ? `Contextual Source Suggestion (Repo Linked - Commit: ${loc?.commitSha?.substring(0, 7) || 'HEAD'})`
+          : 'Rendered-element suggestion (URL-Only Mode)';
+      }
+
+      const providerBadge = provider === 'fallback'
+        ? '<span style="background: rgba(234, 179, 8, 0.2); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.4); padding: 4px 10px; border-radius: 9999px; font-size: 0.75rem; font-weight: 700;"><i class="fa-solid fa-shield-halved"></i> Deterministic Rule Fallback</span>'
+        : `<span style="background: rgba(37, 99, 235, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); padding: 4px 10px; border-radius: 9999px; font-size: 0.75rem; font-weight: 700;"><i class="fa-solid fa-brain"></i> AI Model: ${escapeHtml(provider.toUpperCase())} ${cached ? '(Cached)' : ''}</span>`;
+
+      const confPercent = Math.round((recommendation.confidence || 0.8) * 100);
+
+      body.innerHTML = `
+        <div style="margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+          ${providerBadge}
+          <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700;">Confidence: ${confPercent}%</span>
+        </div>
+
+        ${isSourceMode && loc ? `
+          <div style="margin-bottom: 20px; padding: 14px; background: rgba(168, 85, 247, 0.12); border: 1px solid rgba(168, 85, 247, 0.3); border-radius: 10px; font-size: 0.85rem;">
+            <div style="font-weight: 700; color: #e9d5ff; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+              <span><i class="fa-brands fa-github" style="color: #a855f7;"></i> Possible Source Match — Unverified</span>
+              ${loc.exactMatchVerified ? `
+                <span style="background: rgba(74, 222, 128, 0.2); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4); padding: 2px 8px; border-radius: 12px; font-size: 0.72rem; font-weight: 700;">
+                  <i class="fa-solid fa-check-double"></i> Exact Source Line Verified
+                </span>
+              ` : `
+                <span style="background: rgba(234, 179, 8, 0.2); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.4); padding: 2px 8px; border-radius: 12px; font-size: 0.72rem; font-weight: 700;">
+                  <i class="fa-solid fa-triangle-exclamation"></i> Review Locally Before Patching
+                </span>
+              `}
+            </div>
+            <div style="font-family: var(--font-mono); color: #c084fc; margin-top: 6px;">
+              File: <strong>${escapeHtml(loc.filePath)}</strong> (Lines ${loc.startLine || Math.max(1, loc.lineNumber - 25)}–${loc.endLine || loc.lineNumber + 25}, Target Line: ${loc.lineNumber})
+            </div>
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">
+              Commit SHA: <code>${escapeHtml(loc.commitSha)}</code> | Confidence: <strong>${loc.confidence?.toUpperCase()}</strong>
+            </div>
+          </div>
+        ` : ''}
+
+        <h4 style="font-size: 1.15rem; font-weight: 700; margin: 0 0 12px 0; color: var(--text-main); line-height: 1.3;">${escapeHtml(recommendation.title || 'Cluster Remediation Plan')}</h4>
+        <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 24px;">
+          ${escapeHtml(recommendation.explanation || '')}
+        </p>
+
+        <!-- Before vs After Code Diff Section -->
+        <div style="margin-bottom: 20px;">
+          <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #fca5a5; margin-bottom: 6px; letter-spacing: 0.5px;">
+            <i class="fa-solid fa-circle-minus"></i> ${isSourceMode ? 'Original Source Code Line' : 'Before (Problematic Rendered Snippet)'}
+          </div>
+          <div class="diff-box diff-before">${escapeHtml(recommendation.beforeCode || 'N/A')}</div>
+        </div>
+
+        <div style="margin-bottom: 24px;">
+          <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #6ee7b7; margin-bottom: 6px; letter-spacing: 0.5px;">
+            <i class="fa-solid fa-circle-plus"></i> ${isSourceMode ? 'Contextual Source Suggestion' : 'After (Suggested Rendered Change)'}
+          </div>
+          <div class="diff-box diff-after">${escapeHtml(recommendation.afterCode || 'N/A')}</div>
+        </div>
+
+        <!-- Remediation Steps -->
+        <div style="margin-bottom: 24px;">
+          <h5 style="font-size: 0.95rem; font-weight: 700; margin: 0 0 10px 0; color: var(--text-main);"><i class="fa-solid fa-list-check" style="color: var(--accent-blue);"></i> Step-by-Step Remediation Guide</h5>
+          <ol style="margin: 0; padding-left: 20px; font-size: 0.875rem; color: var(--text-muted); line-height: 1.7;">
+            ${(recommendation.remediationSteps || []).map(step => `<li>${escapeHtml(step)}</li>`).join('')}
+          </ol>
+        </div>
+
+        <!-- Limitations Warning -->
+        <div style="margin-bottom: 24px; padding: 12px 16px; background: rgba(234, 179, 8, 0.1); border: 1px solid rgba(234, 179, 8, 0.3); border-radius: 10px; font-size: 0.8rem; color: #fde047; line-height: 1.5;">
+          <i class="fa-solid fa-triangle-exclamation" style="margin-right: 6px;"></i>
+          <strong>${isSourceMode ? 'Possible Source Match Limitation:' : 'URL-Only Mode Limitation:'}</strong> ${(recommendation.limitations || ['Possible source match — unverified. Verify locally before committing.'])[0]}
+        </div>
+
+        <!-- Copy Action Button -->
+        <div style="display: flex; gap: 12px; margin-top: 24px;">
+          <button class="btn-neon" style="flex: 1; padding: 12px; font-size: 0.9rem;" id="copy-fix-btn">
+            <i class="fa-solid fa-copy"></i> Copy Suggested Code
+          </button>
+        </div>
+      `;
+
+      const copyBtn = document.getElementById('copy-fix-btn');
+      if (copyBtn) {
+        copyBtn.onclick = () => window.copyFixCode(copyBtn, recommendation.afterCode || '');
+      }
+
+      backdrop.classList.add('active');
+      drawer.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    };
+
+    window.closeFixDrawer = function() {
+      const backdrop = document.getElementById('fix-drawer-backdrop');
+      const drawer = document.getElementById('fix-drawer');
+      if (backdrop) backdrop.classList.remove('active');
+      if (drawer) drawer.classList.remove('active');
+      document.body.style.overflow = '';
+    };
+
+    window.copyFixCode = function(btn, code) {
+      if (!code) return;
+      navigator.clipboard.writeText(code).then(() => {
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Code Copied to Clipboard!';
+        setTimeout(() => { btn.innerHTML = originalText; }, 2000);
+      });
+    };
+
+    window.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('lightbox-modal');
+      const drawer = document.getElementById('fix-drawer');
+      if (e.key === 'Escape') {
+        if (modal && modal.style.display === 'flex') window.closeLightbox();
+        if (drawer && drawer.classList.contains('active')) window.closeFixDrawer();
+      }
+    });
+  </script>
+</body>
+
+</html>

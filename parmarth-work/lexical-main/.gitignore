@@ -1,0 +1,31 @@
+# Dependencies & Build Output
+node_modules/
+dist/
+build/
+.env
+.env.*
+!.env.example
+*.log
+coverage/
+.DS_Store
+
+# Backend Generated Folders
+backend/node_modules/
+backend/dist/
+backend/*.log
+backend/coverage/
+
+# Scan Runtime Artifacts & Storage
+artifacts/
+backend/artifacts/
+scans/
+backend/scans/
+*.png
+*.jpg
+*.jpeg
+*.webp
+
+# Local Temporary Files & Artifacts
+temp.*
+index.md
+docs/

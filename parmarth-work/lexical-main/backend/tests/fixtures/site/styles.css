@@ -1,0 +1,11 @@
+body {
+  font-family: sans-serif;
+  background: #111;
+  color: #fff;
+  padding: 20px;
+}
+.btn-icon {
+  background: transparent;
+  border: 1px solid #ccc;
+  padding: 8px;
+}

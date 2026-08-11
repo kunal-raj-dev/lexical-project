@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Local fixture website for AccessiFix test suite verification.">
+  <title>AccessiFix Local Test Fixture Website</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Test Fixture Heading</h1>
+    <!-- Intentional accessibility defect 1: Icon-only button missing accessible name -->
+    <button id="icon-only-btn" class="btn-icon"></button>
+  </header>
+
+  <main>
+    <section>
+      <h2>Sample Section</h2>
+      <!-- Intentional accessibility defect 2: Missing image alt text -->
+      <img src="broken-image.png" id="missing-alt-img">
+      <!-- Intentional accessibility defect 3: Poor color contrast -->
+      <p style="color: #eee; background-color: #fff;" id="low-contrast-text">Low contrast text content.</p>
+    </section>
+  </main>
+
+  <script>
+    // Trigger intentional console warning/error for collector verification
+    console.warn("Test Fixture Warning: Non-fatal console warning");
+    console.error("Test Fixture Error: Uncaught TypeError simulation");
+  </script>
+</body>
+</html>

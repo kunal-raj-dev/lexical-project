@@ -1,0 +1,9 @@
+Checking imports...
+Imports OK.
+Running tests...
+Return code: 2
+STDOUT:
+
+STDERR:
+C:\Users\kunal\Desktop\lexical ai - Copy\.venv\Scripts\python.exe: can't open file 'C:\\Users\\kunal\\Desktop\\lexical ai - Copy\\tests\\checkpoints\\check_all.py': [Errno 2] No such file or directory
+

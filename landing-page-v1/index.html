@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Primary Meta Tags -->
+    <title>AccessiFix — The AI Accessibility Engineering Multi-Tool</title>
+    <meta name="description"
+        content="Discover, understand, and auto-fix web accessibility issues with AI-powered engineering. Real code diffs, WCAG 2.2 AA compliance, and automated PRs.">
+    <meta name="keywords"
+        content="accessibility, WCAG 2.2, AI, audit, web development, axe-core, a11y, compliance, ADA, devtools">
+    <meta name="author" content="AccessiFix">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="AccessiFix — The AI Accessibility Engineering Multi-Tool">
+    <meta property="og:description"
+        content="Stop finding issues. Start fixing them. AI-powered accessibility engineering with explainable code remediation.">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AccessiFix — The AI Accessibility Engineering Multi-Tool">
+    <meta name="twitter:description"
+        content="Stop finding issues. Start fixing them. AI-powered accessibility engineering with explainable code remediation.">
+
+    <!-- Fonts: Space Grotesk + Inter + JetBrains Mono + Silkscreen (Pixel) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <link rel="stylesheet"
+        href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="theme-dark">
+    <!-- Texture Overlay -->
+    <div class="grain-overlay" aria-hidden="true"></div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- TOP ANNOUNCEMENT TICKER                     -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="top-ticker" id="top-ticker">
+        <div class="ticker-content">
+            <span class="ticker-badge">NEW</span>
+            <span class="ticker-text">⚡ AccessiFix 2.0 Released: Full WCAG 2.2 AA Support + Automated GitHub Remediation PRs</span>
+            <a href="#features" class="ticker-link">Explore Release &rarr;</a>
+        </div>
+        <div class="ticker-controls">
+            <button class="sound-toggle-btn" id="sound-toggle" title="Toggle tactile sound effects" aria-label="Toggle sound effects">
+                <i class="ph ph-speaker-high" id="sound-icon"></i>
+                <span class="sound-label">SFX: ON</span>
+            </button>
+            <div class="theme-switch-pills" role="radiogroup" aria-label="Theme Switcher">
+                <button class="theme-pill active" data-theme-val="dark" title="Dark Obsidian Theme">DARK</button>
+                <button class="theme-pill" data-theme-val="light" title="Studio Cream Theme">CREAM</button>
+                <button class="theme-pill" data-theme-val="amber" title="Cyber Amber Theme">AMBER</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- NAVBAR                                      -->
+    <!-- ═══════════════════════════════════════════ -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#" class="nav-logo" id="nav-logo">
+                <div class="logo-chip">
+                    <span class="logo-led"></span>
+                    <span class="logo-text-pixel">AF</span>
+                </div>
+                <div class="logo-brand">
+                    <span class="brand-name">AccessiFix<span class="brand-version">v2.2</span></span>
+                    <span class="brand-sub">AI ACCESSIBILITY MULTI-TOOL</span>
+                </div>
+            </a>
+
+            <div class="nav-links" id="nav-links">
+                <a href="#simulator" class="nav-link"><i class="ph ph-device-mobile"></i> Console</a>
+                <a href="#playground" class="nav-link"><i class="ph ph-code"></i> Scanner</a>
+                <a href="#labs" class="nav-link"><i class="ph ph-flask"></i> Labs</a>
+                <a href="#features" class="nav-link"><i class="ph ph-squares-four"></i> Features</a>
+                <a href="#workflow" class="nav-link"><i class="ph ph-git-branch"></i> Workflow</a>
+                <a href="#pricing" class="nav-link"><i class="ph ph-tag"></i> Pricing</a>
+                <a href="#faq" class="nav-link"><i class="ph ph-question"></i> FAQ</a>
+            </div>
+
+            <div class="nav-actions">
+                <button class="btn btn-tactile btn-subtle" id="nav-ai-config-btn" title="Configure AI Provider & Engine Settings">
+                    <i class="ph ph-cpu"></i>
+                    <span>AI Deck</span>
+                </button>
+                <button class="btn btn-tactile btn-outline" id="nav-history-btn" title="View Scan History">
+                    <i class="ph ph-clock-counter-clockwise"></i>
+                    <span>History</span>
+                </button>
+                <a href="#playground" class="btn btn-tactile btn-accent" id="nav-cta">
+                    <i class="ph ph-scan"></i>
+                    <span>Run Scan</span>
+                </a>
+            </div>
+
+            <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- HERO SECTION                                -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section class="hero" id="hero">
+        <div class="hero-bg-grid" aria-hidden="true"></div>
+        <div class="hero-glow-accent" aria-hidden="true"></div>
+
+        <div class="container">
+
+            <!-- ═══════════════════════════════════════════ -->
+            <!-- SIGNATURE INTERACTIVE LED PIXEL BAR GADGET  -->
+            <!-- (Inspired by Busy Bar's LED Pixel Hardware)  -->
+            <!-- ═══════════════════════════════════════════ -->
+            <div class="led-device-wrapper animate-on-scroll" id="simulator" style="--delay: 0.2s;">
+                <div class="device-chassis">
+                    <!-- Device Top Bezel / Screws -->
+                    <div class="chassis-top-bar">
+                        <div class="chassis-screws">
+                            <span class="screw"></span>
+                            <span class="screw"></span>
+                        </div>
+                        <div class="chassis-model-tag">
+                            <span class="model-badge">AF-BAR // MK-II</span>
+                            <span class="model-desc">REAL-TIME A11Y STATUS & REMEDIATION CONSOLE</span>
+                        </div>
+                        <div class="chassis-screws">
+                            <span class="screw"></span>
+                            <span class="screw"></span>
+                        </div>
+                    </div>
+
+                    <!-- LED Matrix Display Screen -->
+                    <div class="led-screen-bezel">
+                        <div class="screen-glare"></div>
+                        <div class="led-screen-inner" id="led-screen">
+                            <div class="led-matrix-grid" id="led-matrix">
+                                <!-- Generated by JS into 7x60 Dot Matrix Canvas / Cells -->
+                                <canvas id="pixel-canvas" width="680" height="96"></canvas>
+                            </div>
+                            <div class="led-status-overlay">
+                                <div class="led-mode-indicator">
+                                    <span class="live-dot pulse"></span>
+                                    <span id="led-current-mode">MODE: LIVE_AUDIT</span>
+                                </div>
+                                <div class="led-stats-indicator">
+                                    <span id="led-score-pill">SCORE: 98/100</span>
+                                    <span id="led-rule-pill">WCAG 2.2 AA</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hardware Control Deck -->
+                    <div class="device-controls">
+                        <!-- Presets Selector -->
+                        <div class="control-group">
+                            <label class="control-label"><i class="ph ph-broadcast"></i> QUICK STATUS PRESETS</label>
+                            <div class="preset-buttons">
+                                <button class="btn-ctrl active" data-preset="ready">⚡ ACCESSIFIX READY</button>
+                                <button class="btn-ctrl" data-preset="auditing">🔍 AUDITING DOM (42 ISSUES)</button>
+                                <button class="btn-ctrl" data-preset="fixing">🤖 AI REMEDIATING AST...</button>
+                                <button class="btn-ctrl" data-preset="passed">🛡️ 100% WCAG 2.2 PASSED</button>
+                                <button class="btn-ctrl" data-preset="pr">✨ GITHUB PR #142 CREATED</button>
+                            </div>
+                        </div>
+
+                        <!-- Custom Message Input + Color LED Picker -->
+                        <div class="control-bottom-row">
+                            <div class="custom-input-box">
+                                <span class="input-icon"><i class="ph ph-terminal"></i></span>
+                                <input type="text" id="custom-led-input" maxlength="40" placeholder="Type custom message into LED Bar..." value="⚡ ACCESSIFIX: FROM ISSUE TO FIX IN SECONDS">
+                                <button class="btn-tactile btn-sm btn-accent" id="send-led-btn">
+                                    <span>PUSH TO SCREEN</span>
+                                </button>
+                            </div>
+
+                            <div class="led-color-picker">
+                                <span class="picker-label">LED EMITTER:</span>
+                                <div class="color-dots">
+                                    <button class="color-dot orange active" data-color="#FF5500" title="Safety Orange LED"></button>
+                                    <button class="color-dot green" data-color="#00FF88" title="Cyber Green LED"></button>
+                                    <button class="color-dot blue" data-color="#00CCFF" title="Laser Blue LED"></button>
+                                    <button class="color-dot amber" data-color="#FFB700" title="Amber Glow LED"></button>
+                                    <button class="color-dot white" data-color="#FFFFFF" title="Clean White LED"></button>
+                                </div>
+                            </div>
+
+                            <div class="led-anim-picker">
+                                <span class="picker-label">ANIMATION:</span>
+                                <div class="anim-switches">
+                                    <button class="btn-switch active" data-anim="marquee">SCROLL</button>
+                                    <button class="btn-switch" data-anim="pulse">PULSE</button>
+                                    <button class="btn-switch" data-anim="matrix">MATRIX</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Device Bottom Trim -->
+                    <div class="chassis-bottom-bar">
+                        <div class="port-group">
+                            <span class="port-label">USB-C / CLI</span>
+                            <span class="port-socket"></span>
+                        </div>
+                        <div class="hw-stamp">MADE FOR DEVELOPERS • ZERO SCRIPT OVERLAYS • ACCESSIFIX HARDWARE-SPEC v2</div>
+                        <div class="port-group">
+                            <span class="port-label">STATUS</span>
+                            <span class="status-led ok"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- INTERACTIVE BEFORE / AFTER LIVE PLAYGROUND  -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section class="playground-section" id="playground">
+        <div class="container">
+            <div class="section-badge-row">
+                <span class="badge-tag accent"><i class="ph ph-code"></i> LIVE REMEDIATION PLAYGROUND</span>
+            </div>
+            <h2 class="section-heading">
+                See How AccessiFix
+                <span class="text-orange">Actually Fixes Code.</span>
+            </h2>
+            <p class="section-subheading">
+                Enter any URL below to run a live headless scan. AccessiFix will automatically cluster violations and generate AI-driven remediation code diffs.
+            </p>
+
+            <!-- Live Scan Input Area -->
+            <div class="live-scan-input-area" style="margin-bottom: 24px; display: flex; gap: 12px; max-width: 600px; margin-left: auto; margin-right: auto;">
+                <input type="url" id="live-scan-url" placeholder="https://example.com" style="flex: 1; padding: 12px 16px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg-card); color: var(--text-main); font-family: var(--font-mono);">
+                <button class="btn-tactile btn-accent" id="run-live-scan-btn">
+                    <i class="ph ph-scan"></i>
+                    <span>SCAN LIVE URL</span>
+                </button>
+            </div>
+
+            <!-- Playground Interactive Console -->
+            <div class="playground-console">
+                <!-- Preset Violation Selector Tabs -->
+                <div class="playground-nav">
+                    <div class="playground-tabs" role="tablist" id="dynamic-cluster-tabs">
+                        <button class="pg-tab active" data-scenario="contrast">
+                            <span class="tab-num">01</span>
+                            <span class="tab-title">Color Contrast (WCAG 1.4.3)</span>
+                            <span class="tab-tag crit">CRITICAL</span>
+                        </button>
+                        <button class="pg-tab" data-scenario="button-name">
+                            <span class="tab-num">02</span>
+                            <span class="tab-title">Missing Button Accessible Name</span>
+                            <span class="tab-tag serious">SERIOUS</span>
+                        </button>
+                        <button class="pg-tab" data-scenario="keyboard-nav">
+                            <span class="tab-num">03</span>
+                            <span class="tab-title">Keyboard Trap & Focus Order</span>
+                            <span class="tab-tag mod">MODERATE</span>
+                        </button>
+                        <button class="pg-tab" data-scenario="target-size">
+                            <span class="tab-num">04</span>
+                            <span class="tab-title">Target Size (WCAG 2.2 2.5.8)</span>
+                            <span class="tab-tag new">2.2 NEW</span>
+                        </button>
+                    </div>
+
+                    <div class="playground-actions">
+                        <button class="btn-tactile btn-sm btn-accent" id="run-ai-fix-btn">
+                            <i class="ph ph-magic-wand"></i>
+                            <span>GENERATE AI REMEDIATION</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Three-Column Interactive Studio -->
+                <div class="playground-studio">
+                    <!-- Column 1: Live Broken / Fixed Preview -->
+                    <div class="studio-card preview-panel">
+                        <div class="card-header-bar">
+                            <div class="bar-left">
+                                <span class="dot red"></span>
+                                <span class="dot yellow"></span>
+                                <span class="dot green"></span>
+                                <span class="bar-title">LIVE COMPONENT PREVIEW</span>
+                            </div>
+                            <div class="toggle-container">
+                                <span class="toggle-label" id="preview-state-label">STATE: BROKEN</span>
+                                <button class="switch-toggle" id="toggle-remediated" aria-label="Toggle between broken and fixed preview">
+                                    <span class="toggle-handle"></span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="preview-stage" id="preview-stage">
+                            <!-- Injected by JS based on selected scenario -->
+                            <div class="demo-element-wrapper">
+                                <div class="demo-card" id="demo-card-elem">
+                                    <p class="demo-text-bad" id="demo-text-elem">Subscribed users receive weekly reports.</p>
+                                    <button class="demo-btn-bad" id="demo-btn-elem">
+                                        <i class="ph ph-trash"></i>
+                                    </button>
+                                </div>
+                                <div class="preview-badge-status" id="preview-badge">
+                                    <i class="ph ph-warning-circle"></i>
+                                    <span>Contrast Ratio: 2.1:1 (Fails WCAG 4.5:1 requirement)</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="preview-footer">
+                            <span class="preview-meta"><i class="ph ph-devices"></i> Interactive DOM Sandboxed</span>
+                            <button class="btn-copy-code" id="inspect-dom-btn"><i class="ph ph-magnifying-glass"></i> Inspect Element</button>
+                        </div>
+                    </div>
+
+                    <!-- Column 2: Code Diff (Original vs AI Fixed) -->
+                    <div class="studio-card code-panel">
+                        <div class="card-header-bar">
+                            <div class="bar-left">
+                                <i class="ph ph-git-diff"></i>
+                                <span class="bar-title">GENERATED CODE DIFF</span>
+                            </div>
+                            <span class="file-tag">Component.tsx</span>
+                        </div>
+                        <div class="code-diff-container" id="code-diff-view">
+                            <pre class="code-block"><code id="code-diff-content"><!-- Rendered by script.js --></code></pre>
+                        </div>
+                        <div class="code-footer">
+                            <span class="diff-stats"><span class="diff-add">+4 additions</span> <span class="diff-del">-2 deletions</span></span>
+                            <button class="btn-copy-code" id="copy-diff-btn"><i class="ph ph-copy"></i> Copy Diff</button>
+                        </div>
+                    </div>
+
+                    <!-- Column 3: AI Reasoning & WCAG Explanation -->
+                    <div class="studio-card ai-panel">
+                        <div class="card-header-bar">
+                            <div class="bar-left">
+                                <i class="ph ph-brain text-orange"></i>
+                                <span class="bar-title">AI REASONING ENGINE</span>
+                            </div>
+                            <span class="ai-confidence-pill">CONFIDENCE: 99.4%</span>
+                        </div>
+                        <div class="ai-reasoning-body" id="ai-reasoning-body">
+                            <div class="reason-section">
+                                <span class="reason-label"><i class="ph ph-target"></i> ROOT CAUSE</span>
+                                <p class="reason-text" id="ai-root-cause">Foreground color <code>#8E8E93</code> on background <code>#FFFFFF</code> has a contrast ratio of 2.14:1, violating WCAG 2.2 Success Criterion 1.4.3.</p>
+                            </div>
+                            <div class="reason-section">
+                                <span class="reason-label"><i class="ph ph-lightbulb"></i> ENGINEERING FIX</span>
+                                <p class="reason-text" id="ai-engineering-fix">Calculated optimal perceptual luminance curve to preserve brand hue while boosting contrast to <strong>4.82:1</strong> (<code>#4A4A52</code>).</p>
+                            </div>
+                            <div class="reason-section">
+                                <span class="reason-label"><i class="ph ph-check-square"></i> VERIFICATION</span>
+                                <p class="reason-text" id="ai-verification">Automated axe-core re-scan confirms 0 violations remain. No visual layout shift detected.</p>
+                                <button class="btn-tactile btn-sm btn-outline" id="run-simulation-btn" style="margin-top: 12px; width: 100%;">
+                                    <i class="ph ph-play"></i>
+                                    <span>RUN SANDBOX SIMULATION</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="ai-footer">
+                            <a href="#features" class="learn-rule-link" id="ai-wcag-link">Read WCAG 2.2 Guideline 1.4.3 &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- INTERACTIVE ENGINEERING LABS WORKBENCH      -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section class="labs-section" id="labs">
+        <div class="container">
+            <div class="section-badge-row">
+                <span class="badge-tag accent"><i class="ph ph-flask"></i> INTERACTIVE WORKBENCH</span>
+            </div>
+            <h2 class="section-heading">
+                Interactive Accessibility
+                <span class="text-orange">Engineering Labs.</span>
+            </h2>
+            <p class="section-subheading">
+                Explore client-side accessibility science tools. Fine-tune contrast matrices, simulate keyboard focus traversal, inspect ARIA trees, calculate lawsuit ROI, and export design tokens.
+            </p>
+
+            <!-- Workbench Chassis Container -->
+            <div class="labs-workbench-chassis">
+                <!-- Workbench Tab Bar -->
+                <div class="labs-tab-bar" role="tablist" id="labs-tab-bar">
+                    <button class="lab-tab active" data-lab="contrast">
+                        <i class="ph ph-paint-brush"></i>
+                        <span>01. Contrast Studio</span>
+                    </button>
+                    <button class="lab-tab" data-lab="keyflow">
+                        <i class="ph ph-keyboard"></i>
+                        <span>02. KeyFlow Sandbox</span>
+                    </button>
+                    <button class="lab-tab" data-lab="aria-xray">
+                        <i class="ph ph-tree-structure"></i>
+                        <span>03. ARIA X-Ray</span>
+                    </button>
+                    <button class="lab-tab" data-lab="roi">
+                        <i class="ph ph-calculator"></i>
+                        <span>04. ROI Calculator</span>
+                    </button>
+                    <button class="lab-tab" data-lab="palette">
+                        <i class="ph ph-palette"></i>
+                        <span>05. Palette Studio</span>
+                    </button>
+                </div>
+
+                <!-- Lab Content Stage -->
+                <div class="labs-content-stage">
+                    <!-- LAB 1: CONTRAST STUDIO -->
+                    <div class="lab-panel active" id="lab-panel-contrast">
+                        <div class="lab-grid-2col">
+                            <div class="lab-controls-card">
+                                <h4 class="lab-card-title"><i class="ph ph-sliders"></i> Luminance Controls</h4>
+                                <div class="lab-input-group">
+                                    <div class="lab-label-row">
+                                        <label for="fg-color-input"><i class="ph ph-text-t"></i> Text / Foreground Color</label>
+                                        <span class="color-hex-tag" id="fg-hex-tag">#4A4A52</span>
+                                    </div>
+                                    <div class="slider-row">
+                                        <input type="color" id="fg-color-input" value="#4A4A52" class="color-picker-input">
+                                        <input type="range" id="fg-lightness-slider" min="0" max="100" value="30" class="glass-slider" aria-label="Foreground Lightness">
+                                    </div>
+                                </div>
+
+                                <div class="lab-input-group">
+                                    <div class="lab-label-row">
+                                        <label for="bg-color-input"><i class="ph ph-square-half"></i> Background Canvas Color</label>
+                                        <span class="color-hex-tag" id="bg-hex-tag">#FFFFFF</span>
+                                    </div>
+                                    <div class="slider-row">
+                                        <input type="color" id="bg-color-input" value="#FFFFFF" class="color-picker-input">
+                                        <input type="range" id="bg-lightness-slider" min="0" max="100" value="100" class="glass-slider" aria-label="Background Lightness">
+                                    </div>
+                                </div>
+
+                                <div class="preset-palettes-row">
+                                    <span class="preset-label">Presets:</span>
+                                    <button class="preset-btn" data-fg="#1E293B" data-bg="#F8FAFC">Slate</button>
+                                    <button class="preset-btn" data-fg="#2563EB" data-bg="#EFF6FF">Sky</button>
+                                    <button class="preset-btn" data-fg="#065F46" data-bg="#ECFDF5">Forest</button>
+                                    <button class="preset-btn" data-fg="#831843" data-bg="#FDF2F8">Rose</button>
+                                </div>
+                            </div>
+
+                            <div class="lab-preview-card">
+                                <div class="live-sample-box" id="contrast-sample-box" style="background-color: #FFFFFF; color: #4A4A52;">
+                                    <h3 class="sample-title">Accessible Typography Header</h3>
+                                    <p class="sample-body">
+                                        Clean, legible typography is essential for inclusive digital experiences. AccessiFix calculates relative luminance against WCAG 2.2 formulas.
+                                    </p>
+                                    <button class="sample-btn" id="contrast-sample-btn" style="background-color: #4A4A52; color: #FFFFFF;">
+                                        Sample Interactive Element
+                                    </button>
+                                </div>
+
+                                <div class="contrast-score-ribbon">
+                                    <div class="ratio-big-display">
+                                        <span class="ratio-num" id="contrast-ratio-display">4.82</span>
+                                        <span class="ratio-unit">: 1</span>
+                                    </div>
+
+                                    <div class="badges-compliance-grid">
+                                        <div class="badge-status-box pass" id="badge-aa-normal">
+                                            <span class="status-icon"><i class="ph ph-check"></i></span>
+                                            <span class="status-title">WCAG AA Normal (4.5:1)</span>
+                                        </div>
+                                        <div class="badge-status-box pass" id="badge-aa-large">
+                                            <span class="status-icon"><i class="ph ph-check"></i></span>
+                                            <span class="status-title">WCAG AA Large (3.0:1)</span>
+                                        </div>
+                                        <div class="badge-status-box pass" id="badge-aaa">
+                                            <span class="status-icon"><i class="ph ph-check"></i></span>
+                                            <span class="status-title">WCAG AAA (7.0:1)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LAB 2: KEYFLOW FOCUS SANDBOX -->
+                    <div class="lab-panel" id="lab-panel-keyflow" style="display: none;">
+                        <div class="keyflow-grid">
+                            <div class="keyflow-sandbox-wrapper" id="keyflow-sandbox-wrap">
+                                <div class="keyflow-toolbar">
+                                    <div class="keyflow-mode-switch">
+                                        <span class="state-label" id="keyflow-mode-label">MODE: WCAG 2.2 COMPLIANT</span>
+                                        <button class="pill-switch" id="keyflow-mode-toggle" aria-label="Toggle Broken Focus State">
+                                            <span class="pill-switch-handle"></span>
+                                        </button>
+                                    </div>
+                                    <div class="keyflow-btn-group">
+                                        <button class="btn-key-action" id="btn-sim-shift-tab"><i class="ph ph-arrow-left"></i> Shift+Tab</button>
+                                        <button class="btn-key-action" id="btn-sim-tab">Tab <i class="ph ph-arrow-right"></i></button>
+                                        <button class="btn-key-action" id="btn-sim-reset"><i class="ph ph-arrow-counter-clockwise"></i> Reset</button>
+                                    </div>
+                                </div>
+
+                                <div class="keyflow-demo-surface">
+                                    <a href="#keyflow-main-target" class="skip-link-preview focus-target" id="keyflow-skip">
+                                        Skip to Main Content
+                                        <span class="focus-order-badge">1</span>
+                                    </a>
+
+                                    <div class="sim-nav-bar">
+                                        <div class="sim-search-box focus-target" id="keyflow-search-inp">
+                                            <i class="ph ph-magnifying-glass"></i>
+                                            <input type="text" placeholder="Search workspace..." readonly>
+                                            <span class="focus-order-badge">2</span>
+                                        </div>
+                                        <button class="sim-nav-btn focus-target" id="keyflow-nav-btn">
+                                            Filters
+                                            <span class="focus-order-badge">3</span>
+                                        </button>
+                                    </div>
+
+                                    <div class="sim-main-content-box" id="keyflow-main-target">
+                                        <div class="sim-card">
+                                            <h4 class="sim-card-title">Production Audit</h4>
+                                            <p class="sim-card-desc">Continuous automated WCAG scans.</p>
+                                            <button class="sim-card-btn focus-target" id="keyflow-card-btn1">
+                                                View Report
+                                                <span class="focus-order-badge">4</span>
+                                            </button>
+                                        </div>
+                                        <div class="sim-card">
+                                            <h4 class="sim-card-title">AST Neural Patches</h4>
+                                            <p class="sim-card-desc">14 PRs generated with zero overhead.</p>
+                                            <button class="sim-card-btn focus-target" id="keyflow-card-btn2">
+                                                Merge PR
+                                                <span class="focus-order-badge">5</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="keyflow-inspector-col">
+                                <div class="keyflow-status-card">
+                                    <span class="panel-tag"><i class="ph ph-terminal-window"></i> ACTIVE FOCUS ANNOUNCER</span>
+                                    <div class="keyflow-node-announcer" id="keyflow-announcer-text">
+                                        <i class="ph ph-keyboard"></i> Active: <strong>Skip to Main Content</strong> &lt;Link&gt; [Index: 1/5]
+                                    </div>
+                                </div>
+
+                                <div class="keyflow-audit-table">
+                                    <div class="keyflow-rule-row">
+                                        <span><i class="ph ph-check text-mint"></i> WCAG 2.4.7 Focus Visible</span>
+                                        <span class="badge-status-box pass">3px High Contrast</span>
+                                    </div>
+                                    <div class="keyflow-rule-row">
+                                        <span><i class="ph ph-check text-mint"></i> WCAG 2.4.11 Focus Appearance</span>
+                                        <span class="badge-status-box pass">Conforms 2.2 AA</span>
+                                    </div>
+                                    <div class="keyflow-rule-row">
+                                        <span><i class="ph ph-check text-mint"></i> WCAG 2.1.2 No Keyboard Trap</span>
+                                        <span class="badge-status-box pass">Zero Traps</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LAB 3: ARIA X-RAY -->
+                    <div class="lab-panel" id="lab-panel-aria-xray" style="display: none;">
+                        <div class="aria-glass-deck">
+                            <div class="aria-component-stage">
+                                <div class="aria-nav-pills">
+                                    <button class="aria-comp-pill active" data-aria="combobox">Accessible Combobox</button>
+                                    <button class="aria-comp-pill" data-aria="tabs">WAI-ARIA Tablist</button>
+                                    <button class="aria-comp-pill" data-aria="switch">Custom Role Switch</button>
+                                </div>
+
+                                <div class="aria-interactive-box" id="aria-interactive-box">
+                                    <!-- Populated dynamically via script.js -->
+                                </div>
+
+                                <div class="aria-speech-bar">
+                                    <div>
+                                        <span class="panel-tag"><i class="ph ph-speaker-high"></i> SCREEN READER ANNOUNCEMENT</span>
+                                        <p class="speech-live-text" id="aria-speech-text">"Assign Compliance Auditor, combobox, collapsed, has popup, Axe-Core 4.10 Engine."</p>
+                                    </div>
+                                    <button class="btn-tactile btn-sm btn-outline" id="btn-speak-aria">
+                                        <i class="ph ph-play"></i>
+                                        <span>Speak Voice</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="aria-tree-viewer" id="aria-tree-viewer">
+                                <!-- Populated dynamically via script.js -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LAB 4: ROI CALCULATOR -->
+                    <div class="lab-panel" id="lab-panel-roi" style="display: none;">
+                        <div class="roi-grid-layout">
+                            <div class="roi-sliders-col">
+                                <div class="roi-slider-group">
+                                    <div class="slider-header-row">
+                                        <span class="slider-label"><i class="ph ph-users"></i> Monthly Unique Visitors</span>
+                                        <span class="slider-val-badge" id="roi-val-traffic">250k visitors/mo</span>
+                                    </div>
+                                    <input type="range" id="roi-slider-traffic" min="10000" max="2000000" step="10000" value="250000" class="glass-slider">
+                                </div>
+
+                                <div class="roi-slider-group">
+                                    <div class="slider-header-row">
+                                        <span class="slider-label"><i class="ph ph-currency-dollar"></i> Average Order / Customer LTV</span>
+                                        <span class="slider-val-badge" id="roi-val-aov">$120</span>
+                                    </div>
+                                    <input type="range" id="roi-slider-aov" min="20" max="800" step="10" value="120" class="glass-slider">
+                                </div>
+
+                                <div class="roi-slider-group">
+                                    <div class="slider-header-row">
+                                        <span class="slider-label"><i class="ph ph-chart-line-up"></i> Baseline Conversion Rate</span>
+                                        <span class="slider-val-badge" id="roi-val-conv">2.4%</span>
+                                    </div>
+                                    <input type="range" id="roi-slider-conv" min="0.5" max="6.0" step="0.1" value="2.4" class="glass-slider">
+                                </div>
+                            </div>
+
+                            <div class="roi-results-col">
+                                <div class="roi-metric-hero-card">
+                                    <span class="roi-hero-label">PROJECTED ANNUAL REVENUE EXPANSION</span>
+                                    <span class="roi-hero-value" id="roi-annual-lift">$302,400</span>
+                                    <span class="roi-hero-sub">From unlocked accessible traffic & frictionless checkout</span>
+                                </div>
+
+                                <div class="roi-breakdown-grid">
+                                    <div class="roi-mini-stat">
+                                        <span class="mini-stat-val" id="roi-audience-unlocked">+37.5k / mo</span>
+                                        <span class="mini-stat-desc">Accessible Audience Gained</span>
+                                    </div>
+                                    <div class="roi-mini-stat">
+                                        <span class="mini-stat-val" id="roi-payback-days">6 Days</span>
+                                        <span class="mini-stat-desc">AccessiFix Payback Period</span>
+                                    </div>
+                                    <div class="roi-mini-stat">
+                                        <span class="mini-stat-val" id="roi-risk-score">99.4% Shielded</span>
+                                        <span class="mini-stat-desc">ADA Lawsuit Risk Shield</span>
+                                    </div>
+                                    <div class="roi-mini-stat">
+                                        <button class="btn-tactile btn-sm btn-accent" id="btn-export-roi" style="width: 100%; justify-content: center;">
+                                            <i class="ph ph-download-simple"></i>
+                                            <span>Export Executive ROI Brief</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LAB 5: PALETTE STUDIO -->
+                    <div class="lab-panel" id="lab-panel-palette" style="display: none;">
+                        <div class="palette-swatches-deck">
+                            <div class="swatch-card">
+                                <div class="swatch-color-box" id="swatch-1" style="background-color: #2563EB;"></div>
+                                <div class="swatch-info">
+                                    <span class="swatch-name">Primary Brand</span>
+                                    <span class="swatch-hex" id="hex-1">#2563EB</span>
+                                    <span class="swatch-ratio-badge" id="ratio-1">Seed Hue</span>
+                                </div>
+                            </div>
+
+                            <div class="swatch-card">
+                                <div class="swatch-color-box" id="swatch-2" style="background-color: #F8FAFC;"></div>
+                                <div class="swatch-info">
+                                    <span class="swatch-name">Surface Canvas</span>
+                                    <span class="swatch-hex" id="hex-2">#F8FAFC</span>
+                                    <span class="swatch-ratio-badge" id="ratio-2">Background</span>
+                                </div>
+                            </div>
+
+                            <div class="swatch-card">
+                                <div class="swatch-color-box" id="swatch-3" style="background-color: #FFFFFF;"></div>
+                                <div class="swatch-info">
+                                    <span class="swatch-name">Elevated Glass</span>
+                                    <span class="swatch-hex" id="hex-3">#FFFFFF</span>
+                                    <span class="swatch-ratio-badge" id="ratio-3">Cards & Modals</span>
+                                </div>
+                            </div>
+
+                            <div class="swatch-card">
+                                <div class="swatch-color-box" id="swatch-4" style="background-color: #0F172A;"></div>
+                                <div class="swatch-info">
+                                    <span class="swatch-name">Primary Text (AAA)</span>
+                                    <span class="swatch-hex" id="hex-4">#0F172A</span>
+                                    <span class="swatch-ratio-badge" id="ratio-4">16.8:1 (AAA)</span>
+                                </div>
+                            </div>
+
+                            <div class="swatch-card">
+                                <div class="swatch-color-box" id="swatch-5" style="background-color: #2563EB;"></div>
+                                <div class="swatch-info">
+                                    <span class="swatch-name">Accent Interactive</span>
+                                    <span class="swatch-hex" id="hex-5">#2563EB</span>
+                                    <span class="swatch-ratio-badge" id="ratio-5">4.8:1 (AA)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="palette-preview-footer">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <input type="color" id="palette-seed-color" value="#2563EB" class="color-picker-input">
+                                <button class="btn-tactile btn-sm btn-outline" id="btn-gen-palette"><i class="ph ph-arrows-clockwise"></i> Generate</button>
+                                <button class="btn-tactile btn-sm btn-subtle" id="btn-random-palette"><i class="ph ph-shuffle"></i> Randomize Seed</button>
+                            </div>
+
+                            <button class="btn-tactile btn-accent" id="btn-copy-tokens">
+                                <i class="ph ph-copy"></i>
+                                <span>Copy CSS Design Tokens</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- 1. COLORFUL BENTO GRID FEATURES SECTION     -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section class="features-section" id="features">
+        <div class="container">
+            <div class="section-badge animate-on-scroll">CAPABILITIES MATRIX</div>
+            <h2 class="section-title animate-on-scroll">Neural AST Accessibility Engine</h2>
+            <p class="section-desc animate-on-scroll">Source-level code remediation built for modern frontend architectures.</p>
+
+            <div class="bento-matrix">
+                <!-- Card 1: Core AST Engine (Spans 4) -->
+                <div class="bento-box bento-span-4 bento-orange-accent animate-on-scroll">
+                    <div class="box-inner">
+                        <div class="box-tag-row">
+                            <span class="box-pill orange">AST ENGINE</span>
+                            <span class="box-pill-sub">v2.2 CORE</span>
+                        </div>
+                        <h3 class="box-title">Neural AST Accessibility Engine</h3>
+                        <p class="box-desc">Parses component trees into Abstract Syntax Trees, applies deterministic & AI-powered rule fixes, and verifies remediations in headless Chromium.</p>
+                        <div class="ast-pipeline-visual">
+                            <div class="pipeline-step">
+                                <span class="step-chip highlight">AST Parser</span>
+                                <span class="step-arrow">&rarr;</span>
+                                <span class="step-chip">axe-core 4.10</span>
+                                <span class="step-arrow">&rarr;</span>
+                                <span class="step-chip orange">Neural Fixer</span>
+                                <span class="step-arrow">&rarr;</span>
+                                <span class="step-chip green">Verified PR</span>
+                            </div>
+                        </div>
+                        <div class="box-footer-metric">
+                            <div class="metric-item">
+                                <span class="metric-val counter-num" data-target="99.8">0</span>
+                                <span class="metric-label">PARSE ACCURACY %</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-val counter-num" data-target="2.3">0</span>
+                                <span class="metric-label">AVG FIX TIME (s)</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-val counter-num" data-target="0">0</span>
+                                <span class="metric-label">CLIENT BUNDLE KB</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Screen Reader Voice Simulator (Spans 2) -->
+                <div class="bento-box bento-span-2 animate-on-scroll">
+                    <div class="box-inner">
+                        <div class="box-tag-row">
+                            <span class="box-pill green">VOICE SIM</span>
+                        </div>
+                        <h3 class="box-title">Screen Reader Simulator</h3>
+                        <p class="box-desc">Hear how assistive technology interprets your interactive UI components.</p>
+                        <div class="waveform-box" id="voice-waveform-box">
+                            <div class="wave-bars" id="wave-bars">
+                                <div class="wbar" style="height:60%"></div>
+                                <div class="wbar" style="height:80%"></div>
+                                <div class="wbar" style="height:45%"></div>
+                                <div class="wbar" style="height:90%"></div>
+                                <div class="wbar" style="height:55%"></div>
+                                <div class="wbar" style="height:70%"></div>
+                                <div class="wbar" style="height:40%"></div>
+                                <div class="wbar" style="height:85%"></div>
+                            </div>
+                            <div class="wave-transcript">
+                                <i class="ph ph-speaker-high"></i>
+                                <span id="voice-transcript-text">"Button: Submit Order"</span>
+                            </div>
+                        </div>
+                        <button class="btn-tactile btn-sm" id="btn-play-voice" style="margin-top:12px; width:100%;">
+                            <i class="ph ph-play" id="voice-play-icon"></i>
+                            <span>Play Voice Preview</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card 3: WCAG Conformance Dial (Spans 2) -->
+                <div class="bento-box bento-span-2 animate-on-scroll">
+                    <div class="box-inner">
+                        <div class="box-tag-row">
+                            <span class="box-pill">WCAG 2.2</span>
+                        </div>
+                        <h3 class="box-title">Conformance Dial</h3>
+                        <p class="box-desc">Click the rotary dial to cycle through WCAG 2.2 conformance targets.</p>
+                        <div class="dial-container">
+                            <div class="rotary-dial" id="wcag-dial" title="Click to rotate WCAG target">
+                                <div class="dial-marker"></div>
+                                <span class="dial-center" id="dial-wcag-val">AA</span>
+                            </div>
+                            <div class="dial-ticks">
+                                <span class="tick" data-level="0">A</span>
+                                <span class="tick active" data-level="1">AA</span>
+                                <span class="tick" data-level="2">AAA</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4: Automated GitHub PR Bot (Spans 3) -->
+                <div class="bento-box bento-span-3 animate-on-scroll">
+                    <div class="box-inner">
+                        <div class="box-tag-row">
+                            <span class="box-pill green">CI/CD BOT</span>
+                        </div>
+                        <h3 class="box-title">Automated GitHub PR Bot</h3>
+                        <p class="box-desc">Every verified remediation produces a ready-to-merge GitHub pull request.</p>
+                        <div class="mock-pr-box">
+                            <div class="pr-header">
+                                <i class="ph ph-git-pull-request"></i>
+                                <span>fix(a11y): add missing accessible names</span>
+                                <span class="pr-badge-open">OPEN</span>
+                            </div>
+                            <div class="pr-body-snippet">
+                                <span>+3 files changed, 12 insertions(+), 4 deletions(-)</span>
+                                <span>axe-core: 0 violations remaining</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 5: VPAT & Section 508 Reports (Spans 3) -->
+                <div class="bento-box bento-span-3 animate-on-scroll">
+                    <div class="box-inner">
+                        <div class="box-tag-row">
+                            <span class="box-pill orange">COMPLIANCE</span>
+                        </div>
+                        <h3 class="box-title">VPAT 2.5 & Section 508</h3>
+                        <p class="box-desc">Generate official compliance documentation for enterprise procurement.</p>
+                        <div class="report-badges">
+                            <div class="badge-chip"><i class="ph ph-seal-check"></i> VPAT 2.5 Report Generation</div>
+                            <div class="badge-chip"><i class="ph ph-shield-check"></i> Section 508 Conformance</div>
+                            <div class="badge-chip"><i class="ph ph-file-pdf"></i> EN 301 549 European Standard Export</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 6: Developer CLI (Spans 2) -->
+                <div class="bento-box bento-span-2 animate-on-scroll">
+                    <div class="box-inner">
+                        <div class="box-tag-row">
+                            <span class="box-pill">DEVELOPER CLI</span>
+                        </div>
+                        <h3 class="box-title">Terminal Integration</h3>
+                        <p class="box-desc">Run AST scans directly from pre-commit hooks or local build scripts.</p>
+                        <div class="cli-snippet-box">
+                            <div class="cli-bar"><span class="cli-dot"></span> terminal</div>
+                            <code>npx accessifix scan ./src --fix --pr</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- 2. WORKFLOW 3-STEP SECTION                  -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section class="workflow-section" id="workflow">
+        <div class="container">
+            <div class="section-badge animate-on-scroll">HOW IT WORKS</div>
+            <h2 class="section-title animate-on-scroll">Three Steps to Full Conformance</h2>
+            <p class="section-desc animate-on-scroll">From repository link to sandbox-verified auto-merge in under 5 minutes.</p>
+
+            <div class="workflow-steps">
+                <!-- Step 1 -->
+                <div class="step-card animate-on-scroll">
+                    <div class="step-card-header">
+                        <span class="step-badge">STEP 01</span>
+                        <div class="step-icon-circle"><i class="ph ph-git-branch"></i></div>
+                    </div>
+                    <h3 class="step-card-title">Connect Repository</h3>
+                    <p class="step-card-desc">Link your GitHub, GitLab, or Bitbucket repo. AccessiFix reads your source AST directly — no build step required.</p>
+                    <div class="step-meta"><i class="ph ph-clock"></i> ~30 seconds setup</div>
+                </div>
+
+                <div class="step-connector-arrow animate-on-scroll"><i class="ph ph-arrow-right"></i></div>
+
+                <!-- Step 2 -->
+                <div class="step-card animate-on-scroll">
+                    <div class="step-card-header">
+                        <span class="step-badge orange">STEP 02</span>
+                        <div class="step-icon-circle orange"><i class="ph ph-scan"></i></div>
+                    </div>
+                    <h3 class="step-card-title">Autonomous AST Scan</h3>
+                    <p class="step-card-desc">The engine parses every component, runs 6 multi-matrix analyzers, clusters root causes, and generates tiered fixes.</p>
+                    <div class="step-meta"><i class="ph ph-clock"></i> ~2.3 seconds avg</div>
+                </div>
+
+                <div class="step-connector-arrow animate-on-scroll"><i class="ph ph-arrow-right"></i></div>
+
+                <!-- Step 3 -->
+                <div class="step-card animate-on-scroll">
+                    <div class="step-card-header">
+                        <span class="step-badge green">STEP 03</span>
+                        <div class="step-icon-circle green"><i class="ph ph-git-merge"></i></div>
+                    </div>
+                    <h3 class="step-card-title">Review & Auto-Merge</h3>
+                    <p class="step-card-desc">Every fix is sandbox-verified with headless Chromium. Review the code diff, approve, and auto-merge with confidence.</p>
+                    <div class="step-meta"><i class="ph ph-shield-check"></i> 100% Verified</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- 3. TECH SPECS GRID                          -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section class="specs-section" id="tech-specs">
+        <div class="container">
+            <div class="section-badge animate-on-scroll">SPECIFICATIONS</div>
+            <h2 class="section-title animate-on-scroll">Engineering Specifications</h2>
+
+            <div class="specs-grid">
+                <div class="spec-card animate-on-scroll">
+                    <div class="spec-icon"><i class="ph ph-target"></i></div>
+                    <h4>99.8% Parse Accuracy</h4>
+                    <p>Multi-pass AST traversal with error recovery handles complex JSX/Vue markup gracefully.</p>
+                </div>
+                <div class="spec-card animate-on-scroll">
+                    <div class="spec-icon"><i class="ph ph-lightning"></i></div>
+                    <h4>&lt; 2.3s Average Fix</h4>
+                    <p>Template-tier fixes execute in zero tokens. Light AI tier averages 350 tokens per cluster.</p>
+                </div>
+                <div class="spec-card animate-on-scroll">
+                    <div class="spec-icon"><i class="ph ph-shield-checkered"></i></div>
+                    <h4>WCAG 2.2 AAA</h4>
+                    <p>Full coverage of all Level A, AA, and AAA success criteria across 4.x specifications.</p>
+                </div>
+                <div class="spec-card animate-on-scroll">
+                    <div class="spec-icon"><i class="ph ph-browsers"></i></div>
+                    <h4>12+ Frameworks</h4>
+                    <p>React, Vue, Angular, Svelte, Next.js, Nuxt, Astro, SolidJS, and vanilla HTML5.</p>
+                </div>
+                <div class="spec-card animate-on-scroll">
+                    <div class="spec-icon"><i class="ph ph-package"></i></div>
+                    <h4>0 KB Client Bundle</h4>
+                    <p>Pure source-level AST remediation. Zero runtime JavaScript injected into your production build.</p>
+                </div>
+                <div class="spec-card animate-on-scroll">
+                    <div class="spec-icon"><i class="ph ph-chart-line-up"></i></div>
+                    <h4>94% Confidence Floor</h4>
+                    <p>Fixes below 94% confidence are flagged for manual review. Above 94% are auto-mergeable.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- 4. PRICING SECTION                          -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section class="pricing-section" id="pricing">
+        <div class="container">
+            <div class="section-badge animate-on-scroll">PRICING</div>
+            <h2 class="section-title animate-on-scroll">Transparent, Usage-Based Pricing</h2>
+            <p class="section-desc animate-on-scroll">
+                Start free. Scale when ready. 
+                <button class="btn-sm btn-outline" id="billing-toggle" style="margin-left:12px; cursor:pointer;">
+                    <span id="billing-label">Switch to Monthly</span>
+                </button>
+            </p>
+
+            <div class="pricing-deck">
+                <!-- Starter -->
+                <div class="price-box animate-on-scroll">
+                    <div class="price-tier-header">
+                        <span class="tier-name">STARTER</span>
+                        <div class="price-value">
+                            <span class="price-amount">$0</span>
+                            <span class="price-period">/month</span>
+                        </div>
+                        <p class="tier-desc">Perfect for side projects and open-source.</p>
+                    </div>
+                    <ul class="price-features">
+                        <li><i class="ph ph-check"></i> 3 scans per month</li>
+                        <li><i class="ph ph-check"></i> Template-tier fixes</li>
+                        <li><i class="ph ph-check"></i> Community support</li>
+                        <li><i class="ph ph-check"></i> Single repository</li>
+                    </ul>
+                    <a href="#playground" class="btn-tactile btn-sm btn-outline" style="width:100%; justify-content:center;">Get Started Free</a>
+                </div>
+
+                <!-- Studio Pro (Featured) -->
+                <div class="price-box featured animate-on-scroll">
+                    <div class="featured-badge">MOST POPULAR</div>
+                    <div class="price-tier-header">
+                        <span class="tier-name">STUDIO PRO</span>
+                        <div class="price-value">
+                            <span class="price-amount" id="price-pro">$79</span>
+                            <span class="price-period" id="price-pro-period">/mo (annual)</span>
+                        </div>
+                        <p class="tier-desc">For teams shipping accessible products at scale.</p>
+                    </div>
+                    <ul class="price-features">
+                        <li><i class="ph ph-check"></i> Unlimited scans</li>
+                        <li><i class="ph ph-check"></i> All 3 fix tiers (Template + AI)</li>
+                        <li><i class="ph ph-check"></i> Sandbox verification</li>
+                        <li><i class="ph ph-check"></i> GitHub / GitLab CI/CD integration</li>
+                        <li><i class="ph ph-check"></i> Priority email support</li>
+                        <li><i class="ph ph-check"></i> Up to 10 repositories</li>
+                    </ul>
+                    <a href="#playground" class="btn-tactile" style="width:100%; justify-content:center;">Start 14-Day Trial</a>
+                </div>
+
+                <!-- Enterprise -->
+                <div class="price-box animate-on-scroll">
+                    <div class="price-tier-header">
+                        <span class="tier-name">ENTERPRISE</span>
+                        <div class="price-value">
+                            <span class="price-amount" id="price-enterprise">$249</span>
+                            <span class="price-period" id="price-ent-period">/mo (annual)</span>
+                        </div>
+                        <p class="tier-desc">For organizations with compliance mandates.</p>
+                    </div>
+                    <ul class="price-features">
+                        <li><i class="ph ph-check"></i> Everything in Studio Pro</li>
+                        <li><i class="ph ph-check"></i> SSO & SAML integration</li>
+                        <li><i class="ph ph-check"></i> 99.9% SLA guarantee</li>
+                        <li><i class="ph ph-check"></i> Dedicated CSM & onboarding</li>
+                        <li><i class="ph ph-check"></i> Custom rule definitions</li>
+                        <li><i class="ph ph-check"></i> VPAT & Section 508 reports</li>
+                        <li><i class="ph ph-check"></i> Unlimited repositories</li>
+                    </ul>
+                    <a href="#playground" class="btn-tactile btn-sm btn-outline" style="width:100%; justify-content:center;">Contact Sales</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- 5. FAQ ACCORDION                            -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section class="faq-section" id="faq">
+        <div class="container">
+            <div class="section-badge animate-on-scroll">FAQ</div>
+            <h2 class="section-title animate-on-scroll">Frequently Asked Questions</h2>
+
+            <div class="faq-accordion">
+                <details class="faq-item animate-on-scroll">
+                    <summary>How does AST remediation differ from JavaScript overlay widgets?</summary>
+                    <div class="faq-body">
+                        Overlay widgets inject a ~120KB+ runtime JavaScript layer on top of your page, adding client overhead and often failing to fix the underlying source code. AccessiFix operates at the Abstract Syntax Tree level — it modifies your actual source files (React JSX, Vue templates, HTML) so the fix is permanent, zero-overhead, and legally defensible. No runtime scripts are injected into your production bundle.
+                    </div>
+                </details>
+
+                <details class="faq-item animate-on-scroll">
+                    <summary>Which WCAG criteria does AccessiFix cover?</summary>
+                    <div class="faq-body">
+                        AccessiFix covers the full WCAG 2.2 specification across Levels A, AA, and AAA. This includes color contrast (1.4.3, 1.4.6), keyboard accessibility (2.1.1, 2.1.2), focus visible (2.4.7, 2.4.11), target size (2.5.8), ARIA roles and states (4.1.2), language attributes, document structure, and more. Our 6 multi-matrix analyzers cover accessibility, SEO, and performance simultaneously.
+                    </div>
+                </details>
+
+                <details class="faq-item animate-on-scroll">
+                    <summary>Does it support React, Vue, Angular, and Svelte?</summary>
+                    <div class="faq-body">
+                        Yes. The AST parser supports 12+ frameworks including React (JSX/TSX), Vue (SFC templates), Angular (component templates), Svelte, Next.js, Nuxt, Astro, SolidJS, Qwik, and standard HTML5. The parser adapts its traversal strategy based on the detected framework syntax.
+                    </div>
+                </details>
+
+                <details class="faq-item animate-on-scroll">
+                    <summary>What happens if a fix fails sandbox verification?</summary>
+                    <div class="faq-body">
+                        Every generated fix is tested in a headless Chromium sandbox before being proposed. If the sandbox detects that violations still remain after applying the patch, the fix is rejected and flagged for manual review. Only fixes that achieve 0 remaining violations for their target rule are promoted to the PR. This ensures a 100% sandbox-verified remediation guarantee.
+                    </div>
+                </details>
+
+                <details class="faq-item animate-on-scroll">
+                    <summary>How does the 3-tier AI fix system work?</summary>
+                    <div class="faq-body">
+                        <strong>Tier 1 (Template):</strong> Deterministic, zero-token fixes for well-known patterns like missing lang attributes, document titles, and image lazy loading. Instant and free.<br><br>
+                        <strong>Tier 2 (Light AI):</strong> Compact ~350-token prompts for context-dependent fixes like button labels and ARIA states. Fast and cost-effective.<br><br>
+                        <strong>Tier 3 (Full AI):</strong> Deep ~1,200-token reasoning for complex issues like color contrast remediation with brand palette preservation and focus management fixes. Highest accuracy.
+                    </div>
+                </details>
+
+                <details class="faq-item animate-on-scroll">
+                    <summary>Is AccessiFix legally defensible for ADA Title III compliance?</summary>
+                    <div class="faq-body">
+                        Yes. Unlike overlay widgets (which have been explicitly rejected in multiple ADA lawsuits), AccessiFix modifies the actual source code to meet WCAG 2.2 standards. Every fix includes a verifiable audit trail with before/after diffs, sandbox verification proofs, and axe-core re-scan results. This provides documented evidence of good-faith remediation efforts for legal defense.
+                    </div>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- 6. FINAL HARDWARE CTA BANNER                -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section class="cta-banner-section" id="final-cta">
+        <div class="container">
+            <div class="cta-hardware-box animate-on-scroll">
+                <div class="cta-chassis-bezel">
+                    <div class="cta-led-header">
+                        <span class="cta-led-dot"></span>
+                        ACCESSIFIX // READY
+                    </div>
+                    <h2 class="cta-main-title">Stop Shipping Inaccessible Code.</h2>
+                    <p class="cta-main-desc">
+                        Deploy autonomous AST accessibility remediation today. Zero runtime overhead. 100% sandbox-verified. Legally defensible.
+                    </p>
+                    <div class="cta-btn-row">
+                        <a href="#playground" class="btn-tactile">
+                            <i class="ph ph-rocket-launch"></i>
+                            <span>Get Started Free</span>
+                        </a>
+                        <a href="#pricing" class="btn-tactile btn-outline">
+                            <i class="ph ph-calendar-blank"></i>
+                            <span>Schedule a Demo</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- ASYNC AUDIT SCANNER MODAL                     -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="audit-modal-backdrop" id="audit-modal" role="dialog" aria-modal="true" aria-labelledby="modal-chassis-title" hidden>
+        <div class="audit-modal-chassis" id="audit-modal-chassis">
+            <!-- Bezel Top Bar with Screws -->
+            <div class="modal-top-bezel">
+                <div class="bezel-left">
+                    <div class="chassis-screws">
+                        <span class="screw"></span>
+                        <span class="screw"></span>
+                    </div>
+                    <span class="modal-led-status ok" id="modal-led-indicator"></span>
+                    <span class="modal-model-tag" id="modal-chassis-title">AF-SCANNER // MK-II</span>
+                </div>
+                <div class="bezel-right">
+                    <span class="modal-target-chip" id="modal-target-url-display">TARGET: AWAITING URL</span>
+                    <button class="btn-modal-close" id="modal-close-btn" aria-label="Close Scanner Console (Esc)">
+                        <i class="ph ph-x"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="modal-content-area">
+                <!-- A. Progress / Radar Oscilloscope State -->
+                <div class="scanner-progress-state" id="scanner-progress-state">
+                    <div class="radar-viewport">
+                        <div class="radar-rings"></div>
+                        <div class="radar-sweep-beam"></div>
+                        <i class="ph ph-cpu radar-center-core"></i>
+                    </div>
+                    <h3 class="scan-step-title" id="scan-step-title" aria-live="polite">Initializing Headless Chromium Engine...</h3>
+                    <p class="scan-step-desc" id="scan-step-desc">Target: <code id="modal-target-url">https://example.com</code></p>
+                    <div class="hardware-progress-bar">
+                        <div class="hardware-progress-fill" id="scan-progress-bar" style="width: 5%;"></div>
+                    </div>
+                    <div class="scan-step-ticker" id="scan-step-ticker">STEP 1/5 • DISPATCHING PLAYWRIGHT AST WORKER</div>
+                </div>
+
+                <!-- B. Results State -->
+                <div class="scanner-results-state" id="scanner-results-state" style="display: none;">
+                    <!-- Header Score Ribbon -->
+                    <div class="results-score-ribbon">
+                        <div class="score-dial-card">
+                            <span class="score-large-number" id="modal-overall-score">--</span>
+                            <span class="score-large-label">OVERALL ACCESSIBILITY SCORE</span>
+                        </div>
+                        <div class="matrices-breakdown-card" id="matrices-breakdown-card">
+                            <!-- Dynamic Multi-Matrix Badges (A11y, SEO, Performance, etc.) -->
+                        </div>
+                    </div>
+
+                    <div class="results-summary-banner" id="modal-summary-banner">
+                        <i class="ph ph-check-circle text-mint"></i>
+                        <span id="modal-summary-text">Audit Complete: Fetching root-cause clusters...</span>
+                    </div>
+
+                    <!-- Cluster Findings Deck -->
+                    <div class="results-cluster-deck" id="results-cluster-deck">
+                        <!-- Dynamic Root Cause Cluster Cards inserted via JS -->
+                    </div>
+
+                    <!-- Footer Action Dock -->
+                    <div class="modal-action-dock">
+                        <button class="btn-tactile btn-accent" id="btn-create-pr-modal">
+                            <i class="ph ph-git-pull-request"></i>
+                            <span>Generate GitHub PR</span>
+                        </button>
+                        <button class="btn-tactile btn-outline" id="btn-export-report-json">
+                            <i class="ph ph-file-code"></i>
+                            <span>JSON</span>
+                        </button>
+                        <button class="btn-tactile btn-outline" id="btn-export-report-html">
+                            <i class="ph ph-file-html"></i>
+                            <span>HTML Report</span>
+                        </button>
+                        <button class="btn-tactile btn-outline" id="btn-export-report-csv">
+                            <i class="ph ph-file-csv"></i>
+                            <span>CSV / Jira</span>
+                        </button>
+                        <button class="btn-tactile btn-subtle" id="btn-rescan-modal">
+                            <i class="ph ph-arrows-clockwise"></i>
+                            <span>Rescan</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- AI ENGINE CONTROL DECK MODAL               -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="audit-modal-backdrop" id="ai-settings-modal" role="dialog" aria-modal="true" aria-labelledby="ai-deck-title" hidden>
+        <div class="audit-modal-chassis ai-deck-chassis">
+            <div class="modal-top-bezel">
+                <div class="bezel-left">
+                    <span class="modal-led-status ok" id="ai-deck-led"></span>
+                    <span class="modal-model-tag" id="ai-deck-title">AI ENGINE // CONTROL DECK</span>
+                </div>
+                <div class="bezel-right">
+                    <span class="modal-target-chip" id="ai-provider-status-badge">PROVIDER: GEMINI</span>
+                    <button class="btn-modal-close" id="ai-settings-close-btn" aria-label="Close AI Settings">
+                        <i class="ph ph-x"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="ai-deck-body">
+                <!-- Provider Picker Pills -->
+                <div class="ai-provider-selector">
+                    <label class="ai-label">Active Provider Engine</label>
+                    <div class="ai-provider-pills" id="ai-provider-pills">
+                        <button class="ai-prov-pill active" data-provider="gemini">
+                            <i class="ph ph-sparkle"></i> Gemini 2.0 / 1.5
+                        </button>
+                        <button class="ai-prov-pill" data-provider="openai">
+                            <i class="ph ph-robot"></i> OpenAI GPT-4o
+                        </button>
+                        <button class="ai-prov-pill" data-provider="anthropic">
+                            <i class="ph ph-brain"></i> Claude 3.5
+                        </button>
+                        <button class="ai-prov-pill" data-provider="ollama">
+                            <i class="ph ph-hard-drive"></i> Ollama Local
+                        </button>
+                        <button class="ai-prov-pill" data-provider="mock">
+                            <i class="ph ph-lightning"></i> Mock Simulation
+                        </button>
+                    </div>
+                </div>
+
+                <div class="ai-grid-row">
+                    <!-- Model Selector -->
+                    <div class="ai-field-group">
+                        <label class="ai-label" for="ai-model-select">Target Model</label>
+                        <select class="ai-select" id="ai-model-select">
+                            <option value="gemini-1.5-flash">gemini-1.5-flash (Fast & Economic)</option>
+                            <option value="gemini-1.5-pro">gemini-1.5-pro (High Reasoning)</option>
+                            <option value="gemini-2.0-flash">gemini-2.0-flash (Next-Gen)</option>
+                        </select>
+                    </div>
+
+                    <!-- Target Framework -->
+                    <div class="ai-field-group">
+                        <label class="ai-label" for="ai-framework-select">Framework Target</label>
+                        <select class="ai-select" id="ai-framework-select">
+                            <option value="vanilla">Vanilla HTML/CSS</option>
+                            <option value="react_jsx">React JSX (className, camelCase)</option>
+                            <option value="tailwind">Tailwind CSS (Utility Classes)</option>
+                            <option value="vue">Vue 3 Template</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- API Key Config -->
+                <div class="ai-field-group">
+                    <label class="ai-label" for="ai-api-key-input">
+                        <span>API Key / Token</span>
+                        <span class="ai-key-note text-dim" id="ai-key-note">Stored in local browser session</span>
+                    </label>
+                    <div class="ai-key-input-wrapper">
+                        <input type="password" class="ai-input" id="ai-api-key-input" placeholder="Paste API Key (e.g. AIzaSy... or sk-...)" />
+                        <button type="button" class="btn-tactile btn-subtle" id="ai-key-toggle-btn" title="Toggle Visibility">
+                            <i class="ph ph-eye" id="ai-key-eye-icon"></i>
+                        </button>
+                        <button type="button" class="btn-tactile btn-accent" id="ai-test-conn-btn">
+                            <i class="ph ph-plugs-connected"></i>
+                            <span>Test Ping</span>
+                        </button>
+                    </div>
+                    <div class="ai-conn-status" id="ai-conn-status-msg" style="display: none;"></div>
+                </div>
+
+                <!-- Custom Engineering Context Instructions -->
+                <div class="ai-field-group">
+                    <label class="ai-label" for="ai-custom-prompt-input">Default Engineering Instructions / Guidelines</label>
+                    <textarea class="ai-textarea" id="ai-custom-prompt-input" rows="2" placeholder="e.g. 'Strict WCAG AAA compliance', 'Prefer dark theme colors #1E293B', 'Always include aria-label'"></textarea>
+                </div>
+
+                <div class="ai-deck-footer">
+                    <button class="btn-tactile btn-accent" id="ai-save-config-btn">
+                        <i class="ph ph-floppy-disk"></i>
+                        <span>Save AI Config</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- AUDIT HISTORY DRAWER                        -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="drawer-overlay" id="history-drawer-overlay" aria-hidden="true">
+        <div class="drawer-panel" id="history-drawer" role="dialog" aria-labelledby="history-drawer-title">
+            <div class="drawer-header">
+                <div class="drawer-title" id="history-drawer-title">
+                    <i class="ph ph-clock-counter-clockwise text-accent"></i>
+                    <span>Audit History Log</span>
+                </div>
+                <button class="drawer-close-btn" id="history-drawer-close" aria-label="Close history drawer">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+            <div class="drawer-search-bar">
+                <i class="ph ph-magnifying-glass search-icon"></i>
+                <input type="text" id="history-search-input" placeholder="Filter scans by URL or Scan ID..." />
+            </div>
+            <div class="drawer-body" id="history-items-container">
+                <div class="drawer-empty-state">
+                    <i class="ph ph-circle-notch spinner"></i>
+                    <p>Loading scan history...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- FOOTER                                      -->
+    <!-- ═══════════════════════════════════════════ -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-top">
+                <div class="footer-brand-col">
+                    <div class="logo-chip">
+                        <span class="logo-led"></span>
+                        <span class="logo-text-pixel">AF</span>
+                    </div>
+                    <h3 class="footer-brand-title">AccessiFix Console</h3>
+                    <p class="footer-brand-desc">
+                        The Developer's AI Accessibility Engineering Multi-Tool. Built with pride for engineers who care about inclusive digital experiences.
+                    </p>
+                    <div class="footer-hw-status">
+                        <span class="status-indicator"></span>
+                        <span>API STATUS: 100% OPERATIONAL</span>
+                    </div>
+                </div>
+
+                <div class="footer-nav-col">
+                    <h4>PLATFORM</h4>
+                    <a href="#playground">Live Scanner</a>
+                    <a href="#features">Capabilities</a>
+                    <a href="#workflow">How It Works</a>
+                    <a href="#tech-specs">Specifications</a>
+                </div>
+
+                <div class="footer-nav-col">
+                    <h4>STANDARDS</h4>
+                    <a href="#features">WCAG 2.2 AA / AAA</a>
+                    <a href="#features">ADA Title III</a>
+                    <a href="#features">Section 508 VPAT</a>
+                    <a href="#features">EN 301 549</a>
+                </div>
+
+                <div class="footer-nav-col">
+                    <h4>RESOURCES</h4>
+                    <a href="#pricing">Pricing</a>
+                    <a href="#faq">FAQ</a>
+                    <a href="https://github.com" target="_blank">GitHub Repo</a>
+                    <a href="https://discord.com" target="_blank">Community</a>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div class="footer-copyright">
+                    &copy; 2026 AccessiFix Systems Inc. All rights reserved. Built with accessible semantic HTML5.
+                </div>
+                <div class="footer-social-links">
+                    <a href="https://github.com" target="_blank" rel="noopener" aria-label="GitHub"><i class="ph ph-github-logo"></i></a>
+                    <a href="https://twitter.com" target="_blank" rel="noopener" aria-label="Twitter"><i class="ph ph-x-logo"></i></a>
+                    <a href="https://discord.com" target="_blank" rel="noopener" aria-label="Discord"><i class="ph ph-discord-logo"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

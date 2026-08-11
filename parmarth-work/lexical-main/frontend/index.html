@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AccessiFix — AI-Powered Web Quality & Accessibility Engineer</title>
+  <meta name="description"
+    content="AccessiFix scans live websites and repositories, traces accessibility violations to shared components, and generates safe AI-powered code fixes.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@0,110.5,100..900;1,110.5,100..900&family=Outfit:wght@800;900&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+  <!-- Gemini Spectrum Top Scroll Progress Beam -->
+  <div class="scroll-progress-beam" id="scroll-progress-beam"></div>
+
+  <!-- Frosted Background Ambient Lighting (#408afa & #51b199) -->
+  <div class="bg-lighting-wrapper">
+    <div class="bg-blue-fog"></div>
+    <div class="bg-teal-reflection"></div>
+    <div class="bg-bottom-glow"></div>
+  </div>
+  <div class="bg-noise"></div>
+  <div class="bg-grid-overlay"></div>
+
+  <!-- 1. Announcement Bar -->
+  <div class="announcement-bar" id="announcement-bar">
+    <strong>BETA RELEASE</strong>
+    Powered by Lighthouse, Playwright & axe-core — AI root-cause fixes are here.
+    <a href="#interactive-demo" class="announcement-link">Try Live Audit <i class="fa-solid fa-arrow-right"
+        aria-hidden="true"></i></a>
+    <button class="announcement-close-btn" id="close-announcement-btn" aria-label="Close announcement">
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <!-- 2. Sticky Navigation Bar -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="#" class="brand-logo">
+        <span>AccessiFix</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#problem" class="nav-link">Problem</a></li>
+        <li><a href="#interactive-demo" class="nav-link">Live Demo</a></li>
+        <li><a href="#architecture" class="nav-link">Architecture</a></li>
+        <li><a href="#how-it-works" class="nav-link">How it Works</a></li>
+        <li><a href="#features" class="nav-link">Features</a></li>
+        <li><a href="#comparison" class="nav-link">Comparison</a></li>
+        <li><a href="#faq" class="nav-link">FAQ</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="https://github.com" target="_blank" class="btn-secondary" id="nav-github-btn">
+          <i class="fa-brands fa-github" aria-hidden="true"></i> GitHub
+        </a>
+        <a href="#interactive-demo" class="btn-neon">Audit Website <i class="fa-solid fa-arrow-right"
+            aria-hidden="true"></i></a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 3. Hero Section -->
+  <section class="hero-section" id="hero">
+    <div class="hero-overlay"></div>
+    <div class="container hero-grid">
+      <!-- Hero Left Text Content -->
+      <div class="hero-content">
+        <div class="hero-badge">
+          <span class="hero-badge-icon"></span>
+          AI ACCESSIBILITY ENGINEER
+        </div>
+
+        <h1 class="hero-headline">
+          AI Accessibility Engineer <br>
+          <span class="gradient-text-blue">Fixes The Source, Not The Symptoms.</span>
+        </h1>
+
+        <p class="hero-subheading">
+          Scan any website. Find the component causing hundreds of issues. Generate a safe Git-ready patch in minutes.
+        </p>
+
+        <!-- Quick URL Input Form -->
+        <form action="audit.html" method="GET" id="hero-url-form-element" class="hero-url-form">
+          <input type="url" id="hero-url-input" name="url" placeholder="https://your-domain.com" autocomplete="off">
+          <button type="submit" class="btn-neon" id="hero-audit-cta">Audit Website</button>
+        </form>
+
+        <div
+          style="margin-top: 16px; font-size: 0.85rem; color: var(--text-dim); display: flex; gap: 20px; align-items: center;">
+          <span><i class="fa-solid fa-shield-halved" style="color: var(--accent-green);" aria-hidden="true"></i>
+            URL-only mode requires no repo access</span>
+          <span><i class="fa-solid fa-code-commit" style="color: var(--accent-teal);" aria-hidden="true"></i> AI fixes
+            reviewable before apply</span>
+        </div>
+      </div>
+
+      <!-- Hero Right Animated Guildly-Style Live Agent Simulation Visual -->
+      <div class="hero-dashboard-preview" id="hero-live-preview">
+        <div class="dashboard-header">
+          <div class="dashboard-dots">
+            <div class="dashboard-dot" style="background: #f87171;"></div>
+            <div class="dashboard-dot" style="background: #fbbf24;"></div>
+            <div class="dashboard-dot" style="background: #34d399;"></div>
+          </div>
+          <div class="dashboard-title-pill" id="hero-status-pill">
+            <i class="fa-solid fa-circle-notch fa-spin" style="color: var(--accent-blue);" aria-hidden="true"></i> <span id="hero-status-text">AI Agent: Scanning DOM...</span>
+          </div>
+        </div>
+
+        <!-- Animated Progress Beam -->
+        <div class="hero-progress-container">
+          <div class="hero-progress-bar" id="hero-live-progress"></div>
+        </div>
+
+        <!-- Simulated Live URL Input Bar -->
+        <div class="hero-simulated-url-bar">
+          <i class="fa-solid fa-globe" style="color: var(--accent-blue);" aria-hidden="true"></i>
+          <span class="hero-typing-url" id="hero-typing-url">https://your-domain.com</span>
+          <span class="typing-cursor"></span>
+        </div>
+
+        <!-- Live Component Root Cause Card -->
+        <div class="dashboard-root-cause-card hero-agent-step-card" id="hero-agent-step-card">
+          <div class="hero-step-badge" id="hero-step-badge" style="color: var(--accent-blue); font-weight: 700; margin-bottom: 6px;">
+            <i class="fa-solid fa-spider" aria-hidden="true"></i> Playwright Headless Crawler
+          </div>
+          <div class="hero-step-detail" id="hero-step-detail" style="font-size: 0.875rem; color: #fff;">
+            <code>https://your-domain.com</code> &rarr; <span style="color: var(--accent-blue);">Auditing 38 pages...</span>
+          </div>
+        </div>
+
+        <!-- Live Code Diff Typing Terminal -->
+        <div class="hero-diff-terminal">
+          <div class="terminal-header">
+            <span><i class="fa-solid fa-code" aria-hidden="true"></i> Proposed Patch (Button.tsx)</span>
+            <span class="terminal-tag" id="hero-term-status"><i class="fa-solid fa-rotate fa-spin" aria-hidden="true"></i> Generating...</span>
+          </div>
+          <div class="terminal-body" id="hero-terminal-body">
+            <div style="color: var(--text-muted); padding: 8px 0;"><i class="fa-solid fa-circle-notch fa-spin"></i> Scanning DOM tree & interactive button elements...</div>
+          </div>
+        </div>
+
+        <!-- Floating Stat Pills -->
+        <div class="floating-stat-card hero-float-card1">
+          <i class="fa-solid fa-bolt" style="color: #fbbf24;" aria-hidden="true"></i> <span>421 Violations &rarr; 1 Component</span>
+        </div>
+
+        <div class="floating-stat-card hero-float-card2">
+          <i class="fa-solid fa-circle-check" style="color: #34d399;" aria-hidden="true"></i> <span>Git PR #142 Ready</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Trust Bar / Works With Stack -->
+  <section class="trust-section">
+    <div class="container">
+      <div class="trust-title">Works with existing web stack</div>
+      <div class="tech-grid">
+        <div class="tech-badge"><i class="fa-brands fa-react" style="color: #38bdf8;" aria-hidden="true"></i> React
+        </div>
+        <div class="tech-badge"><i class="fa-solid fa-bolt" style="color: #94a3b8;" aria-hidden="true"></i> Next.js
+        </div>
+        <div class="tech-badge"><i class="fa-brands fa-vuejs" style="color: #34d399;" aria-hidden="true"></i> Vue.js
+        </div>
+        <div class="tech-badge"><i class="fa-brands fa-angular" style="color: #f87171;" aria-hidden="true"></i> Angular
+        </div>
+        <div class="tech-badge"><i class="fa-solid fa-code" style="color: #fb923c;" aria-hidden="true"></i> HTML / CSS
+        </div>
+        <div class="tech-badge"><i class="fa-brands fa-github" style="color: #cbd5e1;" aria-hidden="true"></i> GitHub</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Problem Section -->
+  <section class="problem-section" id="problem">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">The Problem</div>
+        <h2 class="section-title">
+          Developers don't struggle finding issues. <br>
+          <span class="gradient-text-blue">They struggle fixing hundreds of them.</span>
+        </h2>
+        <p class="section-subtitle">
+          Traditional audit tools generate endless lists of violations. Fixing them manually one-by-one consumes sprint
+          after sprint of engineering hours.
+        </p>
+      </div>
+
+      <div class="problem-grid">
+        <div class="problem-card">
+          <div class="problem-icon"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></div>
+          <div class="problem-stat">421 Issues</div>
+          <p class="problem-desc" style="font-size: 0.95rem; color: #fff; font-weight: 600; margin-top: 8px;">
+            ARIA labels repeated across 38 pages.
+          </p>
+        </div>
+
+        <div class="problem-card">
+          <div class="problem-icon"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i></div>
+          <div class="problem-stat">30+ Hours</div>
+          <p class="problem-desc" style="font-size: 0.95rem; color: #fff; font-weight: 600; margin-top: 8px;">
+            Wasted manually hunting identical component bugs.
+          </p>
+        </div>
+
+        <div class="problem-card">
+          <div class="problem-icon"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></div>
+          <div class="problem-stat">90% Noise</div>
+          <p class="problem-desc" style="font-size: 0.95rem; color: #fff; font-weight: 600; margin-top: 8px;">
+            Duplicates caused by a handful of shared UI components.
+          </p>
+        </div>
+
+        <div class="problem-card">
+          <div class="problem-icon"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></div>
+          <div class="problem-stat">0 Regressions</div>
+          <p class="problem-desc" style="font-size: 0.95rem; color: #fff; font-weight: 600; margin-top: 8px;">
+            Automated AI rescan proof before merging.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. INTERACTIVE DEMO SECTION (Hackathon Winner ⭐) -->
+  <section class="demo-section" id="interactive-demo">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Interactive Product Demo</div>
+        <h2 class="section-title">See AccessiFix in Action</h2>
+        <p class="section-subtitle">Experience the complete end-to-end audit and AI patch generation workflow right
+          inside your browser.</p>
+      </div>
+
+      <div class="demo-box">
+        <!-- Interactive Demo Navbar -->
+        <div class="demo-header">
+          <div class="dashboard-dots">
+            <div class="dashboard-dot" style="background: #ef4444;"></div>
+            <div class="dashboard-dot" style="background: #f59e0b;"></div>
+            <div class="dashboard-dot" style="background: #10b981;"></div>
+          </div>
+
+          <div class="demo-url-bar">
+            <i class="fa-solid fa-globe" style="color: var(--accent-blue);"></i>
+            <span style="color: #fff;" id="demo-url-display">https://your-domain.com</span>
+          </div>
+
+          <div style="font-size: 0.8rem; color: var(--accent-green); font-weight: 600;">
+            <i class="fa-solid fa-shield"></i> Sandbox Mode
+          </div>
+        </div>
+
+        <div class="demo-body">
+          <!-- Stepper -->
+          <div class="demo-stepper" role="tablist" aria-label="Interactive Demo Steps">
+            <button class="step-item active" role="tab" aria-selected="true" aria-controls="demo-step-1" id="step-btn-1"
+              data-step="1">
+              <span class="step-num">1</span>
+              <span class="step-title">Enter URL</span>
+            </button>
+            <button class="step-item" role="tab" aria-selected="false" aria-controls="demo-step-2" id="step-btn-2"
+              data-step="2">
+              <span class="step-num">2</span>
+              <span class="step-title">Scan</span>
+            </button>
+            <button class="step-item" role="tab" aria-selected="false" aria-controls="demo-step-3" id="step-btn-3"
+              data-step="3">
+              <span class="step-num">3</span>
+              <span class="step-title">Dashboard</span>
+            </button>
+            <button class="step-item" role="tab" aria-selected="false" aria-controls="demo-step-4" id="step-btn-4"
+              data-step="4">
+              <span class="step-num">4</span>
+              <span class="step-title">Root Cause</span>
+            </button>
+            <button class="step-item" role="tab" aria-selected="false" aria-controls="demo-step-5" id="step-btn-5"
+              data-step="5">
+              <span class="step-num">5</span>
+              <span class="step-title">Generate Patch</span>
+            </button>
+            <button class="step-item" role="tab" aria-selected="false" aria-controls="demo-step-6" id="step-btn-6"
+              data-step="6">
+              <span class="step-num">6</span>
+              <span class="step-title">Rescan Proof</span>
+            </button>
+          </div>
+
+          <!-- Step 1: Input -->
+          <div class="demo-view active" id="demo-step-1" role="tabpanel" aria-labelledby="step-btn-1" tabindex="0">
+            <div style="text-align: center; max-width: 600px; margin: 40px auto;">
+              <h3 style="font-size: 1.5rem; margin-bottom: 12px;">Step 1: Enter Any Target Website</h3>
+              <p style="color: var(--text-muted); margin-bottom: 24px;">Test live accessibility, performance, and SEO
+                audit capabilities.</p>
+
+              <form action="audit.html" method="GET" id="demo-url-form-element" style="display: flex; gap: 12px; margin-bottom: 20px;">
+                <input type="url" id="demo-url-input" name="url" placeholder="https://your-domain.com">
+                <button type="submit" class="btn-neon" id="start-audit-btn">Start Audit</button>
+              </form>
+
+              <div
+                style="display: flex; gap: 10px; justify-content: center; align-items: center; font-size: 0.85rem; color: var(--text-dim);">
+                <span>Try sample:</span>
+                <button class="sample-url-btn btn-secondary" style="padding: 4px 12px; font-size: 0.8rem;"
+                  data-url="https://your-domain.com">your-domain.com</button>
+                <button class="sample-url-btn btn-secondary" style="padding: 4px 12px; font-size: 0.8rem;"
+                  data-url="https://app.acme.dev">app.acme.dev</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Scanning -->
+          <div class="demo-view" id="demo-step-2" role="tabpanel" aria-labelledby="step-btn-2" tabindex="0">
+            <div style="text-align: center; max-width: 500px; margin: 60px auto;">
+              <div style="font-size: 2.5rem; margin-bottom: 20px;" class="gemini-spinner">
+                <i class="fa-solid fa-circle-notch fa-spin"></i>
+              </div>
+              <h3 style="font-size: 1.3rem; margin-bottom: 12px;">AccessiFix Engine Running...</h3>
+              <div id="scan-status-text"
+                style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; font-family: var(--font-mono);">
+                Executing axe-core WCAG 2.2 accessibility rule set...
+              </div>
+
+              <div style="background: rgba(255,255,255,0.05); height: 8px; border-radius: 9999px; overflow: hidden;">
+                <div id="scan-progress-bar"
+                  style="width: 0%; height: 100%; background: linear-gradient(90deg, #ef4444 0%, #ff781f 22%, #facc15 45%, #10b981 70%, #3b82f6 100%); transition: width 0.3s ease;">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Dashboard Results -->
+          <div class="demo-view" id="demo-step-3" role="tabpanel" aria-labelledby="step-btn-3" tabindex="0">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+              <div>
+                <h3 style="font-size: 1.4rem;">Audit Results — 41 Violations Found</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Target: https://example.com</p>
+              </div>
+              <button class="btn-neon" id="view-root-cause-btn">Analyze Root Cause <i
+                  class="fa-solid fa-arrow-right"></i></button>
+            </div>
+
+            <div class="dashboard-score-cards">
+              <div class="score-card">
+                <div class="score-label">Health Score</div>
+                <div class="score-val blue">82 / 100</div>
+              </div>
+              <div class="score-card">
+                <div class="score-label">Accessibility</div>
+                <div class="score-val blue">41 Issues</div>
+              </div>
+              <div class="score-card">
+                <div class="score-label">SEO Warnings</div>
+                <div class="score-val cyan">3 Warnings</div>
+              </div>
+              <div class="score-card">
+                <div class="score-label">Performance</div>
+                <div class="score-val teal">91 Score</div>
+              </div>
+            </div>
+
+            <div
+              style="background: rgba(10, 14, 26, 0.8); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 16px;">
+              <div
+                style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); margin-bottom: 12px; text-transform: uppercase;">
+                Detected Violations</div>
+              <div
+                style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-subtle); font-size: 0.9rem;">
+                <span><i class="fa-solid fa-triangle-exclamation" style="color: #ef4444;"></i> Buttons missing
+                  accessible aria-label</span>
+                <span style="color: var(--accent-blue); font-weight: 700;">38 Instances</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; padding: 8px 0; font-size: 0.9rem;">
+                <span><i class="fa-solid fa-triangle-exclamation" style="color: #f59e0b;"></i> Image tags missing alt
+                  attributes</span>
+                <span style="color: var(--text-muted);">3 Instances</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4: Root Cause Clustering -->
+          <div class="demo-view" id="demo-step-4" role="tabpanel" aria-labelledby="step-btn-4" tabindex="0">
+            <div style="text-align: center; margin-bottom: 24px;">
+              <div class="section-tag">Core Differentiator</div>
+              <h3 style="font-size: 1.6rem; margin-bottom: 8px;">Root Cause Component Isolated</h3>
+              <p style="color: var(--text-muted);">38 out of 41 accessibility violations belong to one shared React
+                component!</p>
+            </div>
+
+            <div
+              style="background: rgba(10, 14, 26, 0.9); border: 1px solid var(--accent-blue); border-radius: 16px; padding: 30px; text-align: center; max-width: 600px; margin: 0 auto 30px auto; box-shadow: 0 0 30px var(--accent-blue-glow);">
+              <div
+                style="font-size: 1.2rem; font-family: var(--font-mono); color: var(--accent-teal); margin-bottom: 12px;">
+                <i class="fa-solid fa-file-code"></i> src/components/Button.tsx
+              </div>
+              <p style="color: var(--text-muted); font-size: 0.95rem;">
+                Fixing this single component resolves violations across <strong>38 separate pages</strong>.
+              </p>
+            </div>
+
+            <div style="text-align: center;">
+              <button class="btn-neon" id="generate-patch-btn">Generate AI Patch <i
+                  class="fa-solid fa-wand-magic-sparkles"></i></button>
+            </div>
+          </div>
+
+          <!-- Step 5: Visual Diff Preview -->
+          <div class="demo-view" id="demo-step-5" role="tabpanel" aria-labelledby="step-btn-5" tabindex="0">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+              <div>
+                <h3 style="font-size: 1.4rem;">AI-Generated Code Patch Preview</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Review diff before applying to codebase.</p>
+              </div>
+              <button class="btn-neon" id="approve-patch-btn">
+                <span id="apply-btn-text">Approve Patch & Rescan</span> <i class="fa-solid fa-check"></i>
+              </button>
+            </div>
+
+            <div class="diff-container">
+              <div>
+                <div class="diff-header" style="color: #f87171;"><i class="fa-solid fa-minus-circle"></i> Original
+                  Component</div>
+                <div class="diff-removed">- &lt;button class="btn-primary" onClick={handleClick}&gt;</div>
+                <div class="diff-removed">- {children}</div>
+                <div class="diff-removed">- &lt;/button&gt;</div>
+              </div>
+              <div>
+                <div class="diff-header" style="color: var(--accent-green);"><i class="fa-solid fa-plus-circle"></i> AI
+                  Fixed Component</div>
+                <div class="diff-added">+ &lt;button</div>
+                <div class="diff-added">+ class="btn-primary"</div>
+                <div class="diff-added">+ onClick={handleClick}</div>
+                <div class="diff-added">+ aria-label={label || children}</div>
+                <div class="diff-added">+ tabIndex={0}&gt;</div>
+                <div class="diff-added">+ {children}</div>
+                <div class="diff-added">+ &lt;/button&gt;</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 6: Verified Score 98 -->
+          <div class="demo-view" id="demo-step-6" role="tabpanel" aria-labelledby="step-btn-6" tabindex="0">
+            <div style="text-align: center; max-width: 600px; margin: 40px auto;">
+              <div
+                style="width: 70px; height: 70px; border-radius: 50%; background: rgba(16, 185, 129, 0.15); color: var(--accent-green); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 0 auto 20px auto; border: 1px solid var(--accent-green);">
+                <i class="fa-solid fa-check"></i>
+              </div>
+
+              <h3 style="font-size: 2rem; margin-bottom: 12px;">Audit Passed! Score Improved to 98/100</h3>
+              <p style="color: var(--text-muted); font-size: 1.05rem; margin-bottom: 28px;">
+                Rescan verified: 38 accessibility violations completely eliminated.
+              </p>
+
+              <div class="dashboard-score-cards demo-step6-cards" style="margin-bottom: 32px;">
+                <div class="score-card">
+                  <div class="score-label">Health Score</div>
+                  <div class="score-val green">98 / 100</div>
+                </div>
+                <div class="score-card">
+                  <div class="score-label">Violations Left</div>
+                  <div class="score-val green">0 Issues</div>
+                </div>
+              </div>
+
+              <button class="btn-secondary" id="reset-demo-btn"><i class="fa-solid fa-rotate-right"></i> Run Another
+                Demo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Architecture Diagram Section (Sits right after demo for technical validation) -->
+  <section class="architecture-section" id="architecture">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">System Architecture</div>
+        <h2 class="section-title">How AccessiFix Processes Data</h2>
+      </div>
+
+      <div
+        style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 20px; padding: 40px; text-align: center;">
+        <div
+          style="display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; gap: 20px; font-family: var(--font-mono); font-size: 0.85rem;">
+          <div
+            style="padding: 16px 20px; background: rgba(255,255,255,0.03); border-radius: 12px; border: 1px solid var(--border-subtle);">
+            <i class="fa-solid fa-globe" style="color: var(--accent-blue);" aria-hidden="true"></i> Website</div>
+          <i class="fa-solid fa-arrow-right" style="color: var(--text-dim);" aria-hidden="true"></i>
+          <div
+            style="padding: 16px 20px; background: rgba(255,255,255,0.03); border-radius: 12px; border: 1px solid var(--border-subtle);">
+            <i class="fa-solid fa-spider" style="color: var(--accent-teal);" aria-hidden="true"></i> Playwright Crawler
+          </div>
+          <i class="fa-solid fa-arrow-right" style="color: var(--text-dim);" aria-hidden="true"></i>
+          <div
+            style="padding: 16px 20px; background: rgba(255,255,255,0.03); border-radius: 12px; border: 1px solid var(--border-subtle);">
+            <i class="fa-solid fa-wheelchair" style="color: var(--accent-blue);" aria-hidden="true"></i> axe-core Engine
+          </div>
+          <i class="fa-solid fa-arrow-right" style="color: var(--text-dim);" aria-hidden="true"></i>
+          <div
+            style="padding: 16px 20px; background: var(--bg-card-solid); border-radius: 12px; border: 1px solid var(--accent-blue); box-shadow: 0 0 15px var(--accent-blue-glow);">
+            <i class="fa-solid fa-brain" style="color: var(--accent-blue);" aria-hidden="true"></i> Root Cause Engine
+          </div>
+          <i class="fa-solid fa-arrow-right" style="color: var(--text-dim);" aria-hidden="true"></i>
+          <div
+            style="padding: 16px 20px; background: rgba(255,255,255,0.03); border-radius: 12px; border: 1px solid var(--border-subtle);">
+            <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--accent-teal);" aria-hidden="true"></i> AI
+            Patch Generator</div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="how-it-works" id="how-it-works">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Simple Workflow</div>
+        <h2 class="section-title">5 Steps to Full Compliance</h2>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px;">
+        <div class="problem-card" style="text-align: center;">
+          <div style="font-size: 1.8rem; font-weight: 800; color: var(--accent-blue); margin-bottom: 12px;">01</div>
+          <h4 style="font-size: 1rem; margin-bottom: 8px;">Paste URL</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Enter any deployed site URL.</p>
+        </div>
+
+        <div class="problem-card" style="text-align: center;">
+          <div style="font-size: 1.8rem; font-weight: 800; color: var(--accent-teal); margin-bottom: 12px;">02</div>
+          <h4 style="font-size: 1rem; margin-bottom: 8px;">AI Scans Site</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">axe-core & Lighthouse run tests.</p>
+        </div>
+
+        <div class="problem-card" style="text-align: center;">
+          <div style="font-size: 1.8rem; font-weight: 800; color: var(--accent-blue); margin-bottom: 12px;">03</div>
+          <h4 style="font-size: 1rem; margin-bottom: 8px;">Groups Issues</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Root cause engine clusters nodes.</p>
+        </div>
+
+        <div class="problem-card" style="text-align: center;">
+          <div style="font-size: 1.8rem; font-weight: 800; color: var(--accent-cyan); margin-bottom: 12px;">04</div>
+          <h4 style="font-size: 1rem; margin-bottom: 8px;">Generates Fixes</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">AI creates code diffs.</p>
+        </div>
+
+        <div class="problem-card" style="text-align: center;">
+          <div style="font-size: 1.8rem; font-weight: 800; color: var(--accent-cyan); margin-bottom: 12px;">05</div>
+          <h4 style="font-size: 1rem; margin-bottom: 8px;">Verify Improvement</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Automated rescan confirms score.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Core Capabilities Bento Grid -->
+  <section class="features-section" id="features">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Core Engine Capabilities</div>
+        <h2 class="section-title">Built to Replace Manual Sprints</h2>
+        <p class="section-subtitle">Everything you need to audit, isolate root causes, and ship accessibility fixes in minutes.</p>
+      </div>
+
+      <div class="bento-grid">
+        <!-- 1. Hero Large Bento Card (Span 8) -->
+        <div class="bento-card bento-col-8">
+          <div class="bento-header">
+            <span class="bento-tag">Root Cause Engine</span>
+            <h3 class="bento-title">Component-Level Bug Clustering</h3>
+            <p class="bento-desc">Instead of reporting 400 separate DOM errors, AccessiFix maps rendered violations directly to shared React, Vue, or Next.js source component files.</p>
+          </div>
+          <div class="bento-visual">
+            <div style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent-teal); margin-bottom: 10px;">
+              <i class="fa-solid fa-code-branch" aria-hidden="true"></i> src/components/Button.tsx
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.04); padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);">
+              <span style="color: var(--text-main); font-size: 0.85rem;">412 Page Violations &rarr; 1 Component Fix</span>
+              <span style="background: rgba(16, 185, 129, 0.2); color: var(--accent-green); padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 0.8rem;">98% Time Saved</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Medium Bento Card (Span 4) -->
+        <div class="bento-card bento-col-4">
+          <div class="bento-header">
+            <span class="bento-tag">Instant Audit</span>
+            <h3 class="bento-title">Zero-Config Live Scans</h3>
+            <p class="bento-desc">Audit live deployed websites using Playwright & axe-core rules without local setup.</p>
+          </div>
+          <div class="bento-visual" style="text-align: center;">
+            <div style="font-family: var(--font-mono); font-size: 0.85rem; color: #fff; margin-bottom: 8px;">https://mysite.dev</div>
+            <span style="background: rgba(64, 138, 250, 0.15); color: var(--accent-blue); padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 700;">WCAG 2.2 AA Verified</span>
+          </div>
+        </div>
+
+        <!-- 3. Full Width Highlight Bento Card (Span 12) -->
+        <div class="bento-card bento-col-12">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center;">
+            <div>
+              <span class="bento-tag">AI Code Patching</span>
+              <h3 class="bento-title" style="font-size: 1.5rem;">Visual Code Diff & Rescan Verification</h3>
+              <p class="bento-desc" style="margin-bottom: 16px;">Inspect AI-generated code diffs side-by-side. Every patch is verified with an instant automated rescan before applying.</p>
+              <div style="display: flex; gap: 16px;">
+                <span style="font-size: 0.85rem; color: var(--accent-green); font-weight: 600;"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Production-Safe</span>
+                <span style="font-size: 0.85rem; color: var(--accent-blue); font-weight: 600;"><i class="fa-solid fa-code-pull-request" aria-hidden="true"></i> GitHub PR Ready</span>
+              </div>
+            </div>
+            <div class="diff-container" style="margin: 0; padding: 16px;">
+              <div>
+                <div class="diff-header" style="color: #f87171;"><i class="fa-solid fa-minus-circle" aria-hidden="true"></i> Original</div>
+                <div class="diff-removed">- &lt;button class="btn"&gt;</div>
+              </div>
+              <div>
+                <div class="diff-header" style="color: var(--accent-green);"><i class="fa-solid fa-plus-circle" aria-hidden="true"></i> AI Fix</div>
+                <div class="diff-added">+ &lt;button aria-label="Submit"&gt;</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Bottom Left Bento Card (Span 6) -->
+        <div class="bento-card bento-col-6">
+          <div class="bento-header">
+            <span class="bento-tag">Git Automation</span>
+            <h3 class="bento-title">Automated Pull Requests</h3>
+            <p class="bento-desc">One-click opens clean GitHub Pull Requests containing verified accessibility fixes ready for review.</p>
+          </div>
+          <div class="bento-visual">
+            <div style="display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: #fff; font-family: var(--font-mono);">
+              <i class="fa-brands fa-github" aria-hidden="true"></i> PR #104: Fix Button ARIA violations
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Bottom Right Bento Card (Span 6) -->
+        <div class="bento-card bento-col-6">
+          <div class="bento-header">
+            <span class="bento-tag">Compliance Reports</span>
+            <h3 class="bento-title">Executive PDF & JSON Audits</h3>
+            <p class="bento-desc">Export comprehensive WCAG 2.2 AA audit reports for stakeholders, clients, and legal compliance.</p>
+          </div>
+          <div class="bento-visual">
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--text-muted);">
+              <span><i class="fa-solid fa-file-pdf" style="color: #ef4444;" aria-hidden="true"></i> WCAG_2.2_Report.pdf</span>
+              <span style="color: var(--accent-green); font-weight: 700;">Score: 98/100</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Root Cause Intelligence Showcase (USP) -->
+  <section class="usp-section" id="root-cause">
+    <div class="container">
+      <div class="usp-box">
+        <div style="text-align: center; max-width: 700px; margin: 0 auto;">
+          <div class="section-tag">Unfair Advantage</div>
+          <h2 class="section-title">Instead of fixing 412 buttons, <br><span class="gradient-text-blue">Fix Button.tsx
+              once.</span></h2>
+          <p class="section-subtitle">Traditional tools force you to patch hundreds of page elements individually.
+            AccessiFix clusters them into their parent component.</p>
+        </div>
+
+        <div class="usp-diagram">
+          <div class="usp-node">
+            <div style="font-size: 1.8rem; font-weight: 800; color: #f87171;">412 Violations</div>
+            <div style="font-size: 0.85rem; color: var(--text-dim); margin-top: 4px;">Scattered DOM Elements</div>
+          </div>
+
+          <div class="usp-arrow"><i class="fa-solid fa-right-long" aria-hidden="true"></i></div>
+
+          <div class="usp-node highlight">
+            <div style="font-size: 1.1rem; font-family: var(--font-mono); color: #ffffff; font-weight: 700;">
+              src/components/Button.tsx</div>
+            <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Single Shared Component</div>
+          </div>
+
+          <div class="usp-arrow"><i class="fa-solid fa-right-long" aria-hidden="true"></i></div>
+
+          <div class="usp-node">
+            <div style="font-size: 1.8rem; font-weight: 800; color: var(--accent-green);">1 Fix</div>
+            <div style="font-size: 0.85rem; color: var(--text-dim); margin-top: 4px;">412 Issues Solved</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Linear-Style Comparison Cards Section -->
+  <section class="comparison-section" id="comparison">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Direct Comparison</div>
+        <h2 class="section-title">The Engineering Paradigm Shift</h2>
+        <p class="section-subtitle">Why engineering teams move from manual issue tracking to automated root-cause fixes.</p>
+      </div>
+
+      <div class="linear-comp-grid">
+        <!-- Left Card: Traditional Scanners -->
+        <div class="linear-card traditional">
+          <div class="linear-card-header">
+            <span class="linear-tag badge-red">Traditional Audits & Scanners</span>
+            <h3 class="linear-card-title">Manual & Fragmented</h3>
+            <p class="linear-card-desc">Lighthouse, axe-core extension, and raw accessibility scanners.</p>
+          </div>
+
+          <ul class="linear-feature-list">
+            <li>
+              <i class="fa-solid fa-xmark text-red" aria-hidden="true"></i>
+              <div>
+                <strong>Raw DOM Selector Lists</strong>
+                <p>Lists 400+ DOM element failures without component source context.</p>
+              </div>
+            </li>
+            <li>
+              <i class="fa-solid fa-xmark text-red" aria-hidden="true"></i>
+              <div>
+                <strong>Manual Component Tracking</strong>
+                <p>Developers waste 30+ hours per sprint locating source code files.</p>
+              </div>
+            </li>
+            <li>
+              <i class="fa-solid fa-xmark text-red" aria-hidden="true"></i>
+              <div>
+                <strong>Zero Code Patching</strong>
+                <p>Leaves engineers to manually write ARIA attributes file by file.</p>
+              </div>
+            </li>
+            <li>
+              <i class="fa-solid fa-xmark text-red" aria-hidden="true"></i>
+              <div>
+                <strong>Unverified Releases</strong>
+                <p>No automated rescan proof to prevent bugs from resurfacing.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Right Card: AccessiFix AI -->
+        <div class="linear-card accessifix">
+          <div class="linear-card-header">
+            <span class="linear-tag badge-blue">AccessiFix AI Engineer</span>
+            <h3 class="linear-card-title">Root Cause & Automated</h3>
+            <p class="linear-card-desc">End-to-end component clustering, AI diff generation, and verified rescans.</p>
+          </div>
+
+          <ul class="linear-feature-list">
+            <li>
+              <i class="fa-solid fa-check text-green" aria-hidden="true"></i>
+              <div>
+                <strong>Component Root Cause Isolation</strong>
+                <p>Clusters 400+ DOM errors into 1 shared React/Vue component diff.</p>
+              </div>
+            </li>
+            <li>
+              <i class="fa-solid fa-check text-green" aria-hidden="true"></i>
+              <div>
+                <strong>Production-Safe AI Patches</strong>
+                <p>Generates reviewable side-by-side code diffs ready for approval.</p>
+              </div>
+            </li>
+            <li>
+              <i class="fa-solid fa-check text-green" aria-hidden="true"></i>
+              <div>
+                <strong>Automated Rescan Proof</strong>
+                <p>Instantly verifies health score improvements in a browser sandbox.</p>
+              </div>
+            </li>
+            <li>
+              <i class="fa-solid fa-check text-green" aria-hidden="true"></i>
+              <div>
+                <strong>GitHub Pull Request Automation</strong>
+                <p>Opens clean PRs with verified code fixes ready to merge.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15. FAQ Section -->
+  <section class="faq-section" id="faq">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">FAQ</div>
+        <h2 class="section-title">Frequently Asked Questions</h2>
+      </div>
+
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>What is AccessiFix?</span>
+            <i class="fa-solid fa-chevron-down faq-icon" aria-hidden="true"></i>
+          </button>
+          <div class="faq-answer">
+            AccessiFix is an AI-powered web quality engineer. It scans live websites or source repositories, detects accessibility and SEO violations, traces them back to shared component root causes, and generates safe, reviewable code fixes.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>How is AccessiFix different from axe-core or Lighthouse?</span>
+            <i class="fa-solid fa-chevron-down faq-icon" aria-hidden="true"></i>
+          </button>
+          <div class="faq-answer">
+            Traditional tools like axe-core and Lighthouse only detect issues and output raw DOM selectors across pages. AccessiFix uses axe-core under the hood, but goes further by clustering hundreds of DOM errors into single parent React/Vue components, generating safe AI code diffs, and verifying health score improvements with automated rescans.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>How does AccessiFix prevent AI hallucinations and broken code?</span>
+            <i class="fa-solid fa-chevron-down faq-icon" aria-hidden="true"></i>
+          </button>
+          <div class="faq-answer">
+            AccessiFix employs a strict two-pass verification architecture. Generated code diffs are statically validated against WCAG 2.2 AST rules and re-scanned in an isolated browser sandbox before being presented to developers. If a generated patch fails rescan validation, it is discarded immediately.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>Is AccessiFix built with open-source tools?</span>
+            <i class="fa-solid fa-chevron-down faq-icon" aria-hidden="true"></i>
+          </button>
+          <div class="faq-answer">
+            Yes. AccessiFix relies on industry-standard open-source tools including axe-core for WCAG 2.2 rule evaluation, Playwright for automated browser navigation, and Babel/TypeScript parser for AST component mapping.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>Is my source code secure and private?</span>
+            <i class="fa-solid fa-chevron-down faq-icon" aria-hidden="true"></i>
+          </button>
+          <div class="faq-answer">
+            Yes. In URL-only audit mode, zero repository access is required. When GitHub repository integration is connected, scans execute in private ephemeral containers. Your codebase is analyzed transiently and never stored or used to train public AI models.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>How does GitHub integration and Pull Request creation work?</span>
+            <i class="fa-solid fa-chevron-down faq-icon" aria-hidden="true"></i>
+          </button>
+          <div class="faq-answer">
+            When connected to GitHub, AccessiFix automatically maps rendered DOM node failures back to source JSX/TSX files and opens a reviewable Pull Request with the precise ARIA patch. Developers can review, comment, or merge directly inside GitHub.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>Which UI frameworks and libraries are supported?</span>
+            <i class="fa-solid fa-chevron-down faq-icon" aria-hidden="true"></i>
+          </button>
+          <div class="faq-answer">
+            AccessiFix supports React, Next.js (App Router & Pages Router), HTML5/CSS, and TailwindCSS out of the box. Vue.js, Svelte, and Angular support are actively available in beta.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>Does AccessiFix modify production code automatically?</span>
+            <i class="fa-solid fa-chevron-down faq-icon" aria-hidden="true"></i>
+          </button>
+          <div class="faq-answer">
+            No. All AI-generated patches require developer approval. You review every proposed code diff in our visual side-by-side previewer or GitHub Pull Request prior to applying.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>Can I run AccessiFix in my CI/CD pipeline?</span>
+            <i class="fa-solid fa-chevron-down faq-icon" aria-hidden="true"></i>
+          </button>
+          <div class="faq-answer">
+            Yes. AccessiFix offers a lightweight CLI package and GitHub Action that integrates directly into your build pipeline, failing builds if critical WCAG regressions are detected.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16. Final CTA Banner -->
+  <section class="cta-section" id="cta">
+    <div class="container">
+      <div class="cta-box">
+        <h2 class="cta-title">
+          Ready to eliminate hundreds of issues <br>
+          <span class="gradient-text-blue">with one single fix?</span>
+        </h2>
+        <p class="cta-subtitle">
+          Start your first AI-powered website audit today. No credit card required.
+        </p>
+
+        <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
+          <a href="#interactive-demo" class="btn-neon" style="padding: 16px 36px; font-size: 1rem;">
+            Audit Your Website Today <i class="fa-solid fa-arrow-right"></i>
+          </a>
+          <a href="https://github.com" target="_blank" class="btn-secondary"
+            style="padding: 16px 28px; font-size: 0.95rem;">
+            <i class="fa-brands fa-github"></i> View GitHub Repo
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Pro-Grade Ultra-Rich Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <!-- Brand Column -->
+        <div class="footer-brand">
+          <a href="#" class="brand-logo" style="margin-bottom: 16px;">
+            <div class="brand-icon">
+              <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+            </div>
+            <span>AccessiFix</span>
+          </a>
+          <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 20px; line-height: 1.6;">
+            AI-Powered Web Quality & Accessibility Engineer. Scans live sites, clusters root-cause UI components, and generates safe Git patches.
+          </p>
+
+          <!-- Badges, Stars & Version -->
+          <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 20px;">
+            <a href="https://github.com" target="_blank" class="footer-badge">
+              <i class="fa-brands fa-github" aria-hidden="true"></i> ⭐ 1.4k Stars
+            </a>
+            <span class="footer-badge-version">v2.4.0-hackathon</span>
+          </div>
+
+          <!-- Social Links -->
+          <div class="footer-socials">
+            <a href="https://github.com" target="_blank" aria-label="GitHub"><i class="fa-brands fa-github" aria-hidden="true"></i></a>
+            <a href="https://x.com" target="_blank" aria-label="X Twitter"><i class="fa-brands fa-x-twitter" aria-hidden="true"></i></a>
+            <a href="https://discord.com" target="_blank" aria-label="Discord"><i class="fa-brands fa-discord" aria-hidden="true"></i></a>
+            <a href="https://linkedin.com" target="_blank" aria-label="LinkedIn"><i class="fa-brands fa-linkedin" aria-hidden="true"></i></a>
+          </div>
+        </div>
+
+        <!-- Product Column -->
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#interactive-demo">Live Audit Demo</a></li>
+            <li><a href="#architecture">System Architecture</a></li>
+            <li><a href="#features">Bento Engine Features</a></li>
+            <li><a href="#comparison">Linear Comparison</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+
+        <!-- Documentation Column -->
+        <div class="footer-col">
+          <h4>Documentation</h4>
+          <ul>
+            <li><a href="#interactive-demo">Quickstart Guide</a></li>
+            <li><a href="#architecture">AST Engine Specs</a></li>
+            <li><a href="https://github.com" target="_blank">axe-core Ruleset</a></li>
+            <li><a href="https://github.com" target="_blank">CLI Integration</a></li>
+            <li><a href="https://github.com" target="_blank">Playwright Crawler RFC</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact & Community Column -->
+        <div class="footer-col">
+          <h4>Contact & Community</h4>
+          <ul>
+            <li><a href="mailto:support@accessifix.dev">Engineering Support</a></li>
+            <li><a href="https://discord.com" target="_blank">Discord Community</a></li>
+            <li><a href="https://github.com/issues" target="_blank">Report Vulnerability</a></li>
+            <li><a href="mailto:contact@accessifix.dev">Contact Team</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>&copy; 2026 AccessiFix. Built with <i class="fa-solid fa-heart" style="color: #ef4444;" aria-hidden="true"></i> using axe-core, Playwright & Google DeepMind Gemini AI.</div>
+        <div style="display: flex; gap: 16px; align-items: center;">
+          <span style="display: inline-flex; align-items: center; gap: 6px; color: var(--accent-green); font-size: 0.85rem;">
+            <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent-green);"></span> Systems Operational
+          </span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
